@@ -1,467 +1,289 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VR-World PRO | Virtual Reality</title>
-
+  <title>VR-экскурсия — Путешествие внутрь ДНК</title>
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-
   <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #050817;
-      color: white;
+    html, body { margin:0; width:100%; height:100%; overflow:hidden; font-family:Arial,sans-serif; }
+    #intro {
+      position:fixed; z-index:10; inset:0; display:flex; align-items:center; justify-content:center;
+      padding:24px; box-sizing:border-box; color:#effaff; text-align:center;
+      background:radial-gradient(circle at center,rgba(18,54,91,.97),rgba(3,9,25,.99));
     }
-
-    #welcome {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 20px;
-      background:
-        radial-gradient(circle at center, #183d70 0%, #090f29 55%, #030611 100%);
+    #intro .content { max-width:680px; }
+    #intro h1 { color:#62eaff; font-size:clamp(28px,5vw,48px); margin:0 0 14px; }
+    #intro p { line-height:1.65; color:#d3e7f5; }
+    #start {
+      border:0; border-radius:30px; padding:14px 28px; margin-top:12px;
+      background:linear-gradient(90deg,#16c9df,#657dff); color:white;
+      font-size:17px; font-weight:bold; cursor:pointer;
     }
-
-    .menu {
-      width: 100%;
-      max-width: 650px;
-      padding: 35px 25px;
-      border: 1px solid #00d9ff;
-      border-radius: 22px;
-      background: rgba(5, 15, 40, 0.85);
-      box-shadow: 0 0 35px #008cff55;
-    }
-
-    h1 {
-      color: #00eaff;
-      font-size: clamp(32px, 7vw, 55px);
-      text-shadow: 0 0 20px #00bfff;
-      margin: 10px 0;
-    }
-
-    .subtitle {
-      color: #b9d9ff;
-      line-height: 1.6;
-    }
-
-    .main-button {
-      padding: 15px 30px;
-      margin-top: 20px;
-      border: 0;
-      border-radius: 12px;
-      background: linear-gradient(90deg, #007bff, #00eaff);
-      color: #001327;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    #info {
-      position: fixed;
-      z-index: 5;
-      top: 15px;
-      left: 15px;
-      width: min(320px, calc(100% - 30px));
-      padding: 15px;
-      border: 1px solid #00d9ff;
-      border-radius: 12px;
-      background: rgba(3, 12, 32, 0.88);
-      pointer-events: none;
-    }
-
-    #info h2 {
-      color: #00eaff;
-      font-size: 18px;
-      margin: 0 0 8px;
-    }
-
-    #info p {
-      color: #d5eaff;
-      font-size: 13px;
-      line-height: 1.5;
-      margin: 0;
-    }
-
     #hint {
-      position: fixed;
-      z-index: 5;
-      bottom: 15px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: max-content;
-      max-width: 90%;
-      padding: 10px 15px;
-      border-radius: 10px;
-      background: rgba(0, 10, 30, 0.8);
-      color: #b9eaff;
-      font-size: 12px;
-      text-align: center;
-      pointer-events: none;
+      position:fixed; z-index:5; left:14px; bottom:14px; max-width:340px;
+      padding:10px 13px; border:1px solid rgba(98,234,255,.35); border-radius:12px;
+      background:rgba(3,13,31,.82); color:#e4f8ff; font-size:13px; line-height:1.5;
+      pointer-events:none;
     }
-
-    a-scene {
-      position: fixed;
-      inset: 0;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    #hint strong { color:#62eaff; }
   </style>
 </head>
-
 <body>
 
-  <!-- Главное меню -->
-  <div id="welcome">
-    <div class="menu">
-      <div style="font-size:45px">🌌</div>
-      <h1>VR-WORLD PRO</h1>
-
-      <p class="subtitle">
-        Добро пожаловать в виртуальный мир будущего!
-        <br>
-        Исследуй город, изучай объекты
-        и погружайся в виртуальную реальность.
-      </p>
-
-      <p style="color:#00eaff">
-        HTML • CSS • JavaScript • A-Frame • WebXR
-      </p>
-
-      <button class="main-button" id="startButton">
-        НАЧАТЬ ПУТЕШЕСТВИЕ
-      </button>
-
-      <p style="font-size:12px;color:#8daaca">
-        VR-World PRO | Educational Project 2026
-      </p>
-    </div>
+<div id="intro">
+  <div class="content">
+    <h1>ПУТЕШЕСТВИЕ ВНУТРЬ ДНК</h1>
+    <p>Отправляйтесь в виртуальную научную лабораторию! Пройдите путь от клетки до молекулы ДНК, изучите ядро, хромосомы, гены и азотистые основания.</p>
+    <p><strong>Как исследовать:</strong> наведите курсор на светящийся объект и нажмите на него. Откроется окно с информацией. Для перемещения используйте WASD, для обзора — мышь.</p>
+    <button id="start">Начать экскурсию</button>
   </div>
+</div>
 
-  <!-- Информационная панель -->
-  <div id="info" class="hidden">
-    <h2 id="infoTitle">VR-WORLD PRO</h2>
-    <p id="infoText">
-      Исследуй виртуальный город и выбирай объекты.
-    </p>
-  </div>
+<div id="hint">
+  <strong>VR-ЭКСКУРСИЯ ПО ДНК</strong><br>
+  Нажмите на любой светящийся объект, чтобы открыть описание.<br>
+  WASD — движение · мышь — обзор · VR — режим очков
+</div>
 
-  <div id="hint" class="hidden">
-    Наведи указатель на объект и нажми на него.
-    В VR используй контроллеры.
-  </div>
+<a-scene background="color:#030817"
+  renderer="colorManagement:true; physicallyCorrectLights:true"
+  webxr="optionalFeatures: local-floor" vr-mode-ui="enabled:true">
 
-  <!-- Виртуальный мир -->
-  <a-scene
-    background="color: #050817"
-    webxr="optionalFeatures: local-floor"
-    renderer="antialias: true; colorManagement: true"
-    vr-mode-ui="enabled: true">
+  <a-entity light="type:ambient;color:#9bb9ff;intensity:0.8"></a-entity>
+  <a-entity light="type:point;color:#31cfff;intensity:2.2;distance:28" position="0 5 -6"></a-entity>
+  <a-entity light="type:point;color:#9c67ff;intensity:1.7;distance:22" position="-5 2 -8"></a-entity>
+  <a-entity light="type:point;color:#ff5eaa;intensity:1.4;distance:20" position="5 3 -8"></a-entity>
+  <a-sky color="#030817"></a-sky>
+  <a-entity id="stars"></a-entity>
 
-    <!-- Освещение -->
-    <a-entity
-      light="type: ambient; color: #a8c9ff; intensity: 0.8">
+  <a-cylinder position="0 -0.16 -7" radius="13" height="0.25"
+    material="color:#101d3a;metalness:0.45;roughness:0.5"></a-cylinder>
+  <a-torus position="0 -0.025 -7" rotation="-90 0 0" radius="9.8" radius-tubular="0.025"
+    material="color:#1bbddc;emissive:#087a9c;emissiveIntensity:1.2"></a-torus>
+  <a-torus position="0 -0.02 -7" rotation="-90 0 0" radius="7.6" radius-tubular="0.018"
+    material="color:#795cff;emissive:#3920a5;emissiveIntensity:1"></a-torus>
+
+  <a-text value="DNA EXPLORATION LAB" position="0 4.35 -7" align="center"
+    color="#69eaff" width="8" letter-spacing="3"></a-text>
+  <a-text value="ОТ КЛЕТКИ ДО ГЕНЕТИЧЕСКОГО КОДА" position="0 3.95 -7"
+    align="center" color="#d9eaff" width="5.5"></a-text>
+
+  <!-- Центральная модель ДНК -->
+  <a-entity id="dna-model" position="0 0.2 -7"></a-entity>
+
+  <!-- Экспонат: клетка и ядро -->
+  <a-entity id="cell-exhibit" position="-5.0 1.45 -7">
+    <a-sphere radius="1.05" material="color:#42bde8;opacity:0.22;transparent:true;side:double"
+      class="clickable" data-info="cell"></a-sphere>
+    <a-torus radius="1.05" radius-tubular="0.045"
+      material="color:#54dfff;emissive:#168db8;emissiveIntensity:1.1"></a-torus>
+    <a-sphere radius="0.42" position="0.12 0.04 0"
+      material="color:#a77aff;emissive:#5730a4;emissiveIntensity:0.55"
+      class="clickable" data-info="nucleus"></a-sphere>
+    <a-sphere radius="0.13" position="-0.48 0.42 0.18" color="#ff9a72"></a-sphere>
+    <a-sphere radius="0.11" position="0.58 -0.35 0.2" color="#72e6ad"></a-sphere>
+    <a-text value="КЛЕТКА" position="0 -1.38 0" align="center" color="#8deeff" width="3"></a-text>
+  </a-entity>
+
+  <!-- Экспонат: хромосома -->
+  <a-entity id="chromosome-exhibit" position="5.0 1.5 -7">
+    <a-entity class="clickable" data-info="chromosome">
+      <a-cylinder position="-0.28 0.35 0" rotation="0 0 -35" radius="0.13" height="1.55"
+        material="color:#ff6eaa;emissive:#a51d56;emissiveIntensity:0.6"></a-cylinder>
+      <a-cylinder position="0.28 0.35 0" rotation="0 0 35" radius="0.13" height="1.55"
+        material="color:#a77aff;emissive:#5932a5;emissiveIntensity:0.6"></a-cylinder>
+      <a-cylinder position="-0.28 -0.35 0" rotation="0 0 35" radius="0.13" height="1.55"
+        material="color:#ff6eaa;emissive:#a51d56;emissiveIntensity:0.6"></a-cylinder>
+      <a-cylinder position="0.28 -0.35 0" rotation="0 0 -35" radius="0.13" height="1.55"
+        material="color:#a77aff;emissive:#5932a5;emissiveIntensity:0.6"></a-cylinder>
+      <a-sphere radius="0.19" color="#f5c7ff"></a-sphere>
+    </a-entity>
+    <a-text value="ХРОМОСОМА" position="0 -1.35 0" align="center" color="#d2b8ff" width="3"></a-text>
+  </a-entity>
+
+  <!-- Интерактивные точки экскурсии -->
+  <a-entity id="stations">
+    <a-entity class="info-point clickable" data-info="dna" position="-3.0 2.65 -4.6">
+      <a-sphere radius="0.22" material="color:#62eaff;emissive:#16b9df;emissiveIntensity:1.4"
+        animation="property:scale;to:1.2 1.2 1.2;direction:alternate;dur:1100;loop:true"></a-sphere>
+      <a-text value="ДВОЙНАЯ СПИРАЛЬ" position="0 0.48 0" align="center" color="#7deeff" width="3"></a-text>
     </a-entity>
 
-    <a-entity
-      light="type: directional; color: #ffffff; intensity: 1.5"
-      position="-5 10 5">
+    <a-entity class="info-point clickable" data-info="gene" position="3.0 2.65 -4.6">
+      <a-sphere radius="0.22" material="color:#76f0ad;emissive:#168b55;emissiveIntensity:1.4"
+        animation="property:scale;to:1.2 1.2 1.2;direction:alternate;dur:1250;loop:true"></a-sphere>
+      <a-text value="ГЕНЫ" position="0 0.48 0" align="center" color="#9dffca" width="2"></a-text>
     </a-entity>
 
-    <a-entity
-      light="type: point; color: #0088ff; intensity: 2"
-      position="0 5 -8">
+    <a-entity class="info-point clickable" data-info="bases" position="-3.1 0.7 -2.8">
+      <a-sphere radius="0.22" material="color:#ff77ac;emissive:#d92e76;emissiveIntensity:1.4"
+        animation="property:scale;to:1.2 1.2 1.2;direction:alternate;dur:1400;loop:true"></a-sphere>
+      <a-text value="ОСНОВАНИЯ" position="0 0.48 0" align="center" color="#ff9bc0" width="2.5"></a-text>
     </a-entity>
 
-    <!-- Небо -->
-    <a-sky color="#050817"></a-sky>
-
-    <!-- Звёзды -->
-    <a-sphere position="8 8 -15" radius="0.08"
-      color="#ffffff" material="emissive: #ffffff">
-    </a-sphere>
-    <a-sphere position="-9 6 -12" radius="0.07"
-      color="#00eaff" material="emissive: #00eaff">
-    </a-sphere>
-    <a-sphere position="4 9 -20" radius="0.09"
-      color="#ffffff" material="emissive: #ffffff">
-    </a-sphere>
-    <a-sphere position="-5 8 -18" radius="0.07"
-      color="#ffffff" material="emissive: #ffffff">
-    </a-sphere>
-
-    <!-- Земля -->
-    <a-plane
-      position="0 0 0"
-      rotation="-90 0 0"
-      width="200"
-      height="200"
-      color="#111b35"
-      material="roughness: 0.8">
-    </a-plane>
-
-    <!-- Центральная площадка -->
-    <a-cylinder
-      position="0 0.12 -5"
-      radius="5"
-      height="0.25"
-      color="#172f59"
-      material="metalness: 0.5; roughness: 0.3">
-    </a-cylinder>
-
-    <!-- Светящаяся окантовка площадки -->
-    <a-torus
-      position="0 0.28 -5"
-      rotation="90 0 0"
-      radius="4.8"
-      radius-tubular="0.035"
-      color="#00d9ff"
-      material="emissive: #00aaff">
-    </a-torus>
-
-    <!-- Название мира -->
-    <a-text
-      value="WELCOME TO VR WORLD"
-      position="0 4 -8"
-      align="center"
-      color="#00eaff"
-      width="12"
-      material="emissive: #0088ff">
-    </a-text>
-
-    <!-- Центральный монумент -->
-    <a-cylinder
-      position="0 1.5 -5"
-      radius="0.35"
-      height="2.5"
-      color="#0088ff"
-      material="metalness: 0.8; roughness: 0.2">
-    </a-cylinder>
-
-    <a-sphere
-      position="0 3 -5"
-      radius="0.6"
-      color="#00eaff"
-      material="emissive: #00aaff; metalness: 0.5">
-    </a-sphere>
-
-    <!-- Декоративные световые кольца -->
-    <a-torus
-      position="0 3 -5"
-      radius="1"
-      radius-tubular="0.035"
-      color="#00eaff"
-      animation="property: rotation; to: 0 360 360; loop: true; dur: 10000">
-    </a-torus>
-
-    <!-- Интерактивный куб -->
-    <a-box
-      class="clickable"
-      id="blueCube"
-      position="-2 1.2 -3"
-      rotation="0 30 0"
-      color="#00cfff"
-      material="metalness: 0.5; roughness: 0.2; emissive: #004477"
-      animation="property: rotation; to: 360 390 360; loop: true; dur: 10000">
-    </a-box>
-
-    <!-- Интерактивный шар -->
-    <a-sphere
-      class="clickable"
-      id="pinkSphere"
-      position="2 1.5 -3"
-      radius="0.7"
-      color="#ff36a8"
-      material="emissive: #8c004d"
-      animation="property: position; to: 2 2.2 -3; direction: alternate; loop: true; dur: 1800">
-    </a-sphere>
-
-    <!-- Интерактивная пирамида -->
-    <a-cone
-      class="clickable"
-      id="goldPyramid"
-      position="0 1.2 -1.5"
-      radius-bottom="0.8"
-      radius-top="0"
-      height="1.5"
-      color="#ffd166"
-      material="metalness: 0.6; roughness: 0.3">
-    </a-cone>
-
-    <!-- Город: здания создаются JavaScript -->
-    <a-entity id="city"></a-entity>
-
-    <!-- Деревья -->
-    <a-entity position="-7 0 -5">
-      <a-cylinder position="0 1 0" radius="0.15"
-        height="2" color="#795548"></a-cylinder>
-      <a-sphere position="0 2.2 0" radius="0.9"
-        color="#00a878"></a-sphere>
+    <a-entity class="info-point clickable" data-info="function" position="3.1 0.7 -2.8">
+      <a-sphere radius="0.22" material="color:#b58aff;emissive:#7442d4;emissiveIntensity:1.4"
+        animation="property:scale;to:1.2 1.2 1.2;direction:alternate;dur:1550;loop:true"></a-sphere>
+      <a-text value="ФУНКЦИИ ДНК" position="0 0.48 0" align="center" color="#c9adff" width="2.7"></a-text>
     </a-entity>
+  </a-entity>
 
-    <a-entity position="7 0 -5">
-      <a-cylinder position="0 1 0" radius="0.15"
-        height="2" color="#795548"></a-cylinder>
-      <a-sphere position="0 2.2 0" radius="0.9"
-        color="#00a878"></a-sphere>
+  <!-- Всплывающее информационное окно в VR-пространстве -->
+  <a-entity id="info-panel" position="0 2.0 -3.25" visible="false">
+    <a-plane width="4.8" height="2.05" color="#07172d"
+      material="opacity:0.97;transparent:true;side:double"></a-plane>
+    <a-text id="panel-title" value="" position="0 0.72 0.03"
+      align="center" color="#62eaff" width="4.4" wrap-count="42"></a-text>
+    <a-text id="panel-body" value="" position="-2.12 0.34 0.03"
+      align="left" anchor="left" baseline="top" color="#f0f7ff"
+      width="4.25" wrap-count="55" line-height="54"></a-text>
+    <a-entity id="panel-close" class="clickable" position="2.22 0.87 0.06">
+      <a-circle radius="0.14" color="#ff648f"></a-circle>
+      <a-text value="X" align="center" position="0 0 0.02" color="white" width="0.7"></a-text>
     </a-entity>
+  </a-entity>
 
-    <!-- Камера -->
-    <a-entity position="0 0 0">
-      <a-camera
-        position="0 1.6 0"
-        wasd-controls="acceleration: 20"
-        look-controls>
+  <!-- Легенда -->
+  <a-entity position="-4.8 0.2 -3.7">
+    <a-text value="ЦВЕТОВАЯ КАРТА" color="#8deeff" width="2.4"></a-text>
+    <a-sphere position="0 -0.35 0" radius="0.08" color="#28d9ff"></a-sphere>
+    <a-text value="Аденин (A)" position="0.2 -0.4 0" color="white" width="1.8"></a-text>
+    <a-sphere position="0 -0.68 0" radius="0.08" color="#ff6d9e"></a-sphere>
+    <a-text value="Тимин (T)" position="0.2 -0.73 0" color="white" width="1.8"></a-text>
+    <a-sphere position="0 -1.01 0" radius="0.08" color="#b58aff"></a-sphere>
+    <a-text value="Гуанин (G)" position="0.2 -1.06 0" color="white" width="1.8"></a-text>
+    <a-sphere position="0 -1.34 0" radius="0.08" color="#76f0ad"></a-sphere>
+    <a-text value="Цитозин (C)" position="0.2 -1.39 0" color="white" width="1.8"></a-text>
+  </a-entity>
 
-        <a-cursor
-          cursor="rayOrigin: mouse; fuse: false"
-          raycaster="objects: .clickable"
-          color="#00eaff">
-        </a-cursor>
+  <a-entity id="rig" position="0 0 1.5">
+    <a-camera position="0 1.6 0" look-controls wasd-controls="acceleration:18">
+      <a-cursor color="#ffffff" fuse="false"
+        raycaster="objects:.clickable;far:18"
+        material="shader:flat;opacity:0.95"></a-cursor>
+    </a-camera>
+  </a-entity>
+  <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:18"
+    line="color:#62eaff"></a-entity>
+  <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:18"
+    line="color:#62eaff"></a-entity>
+</a-scene>
 
-      </a-camera>
-    </a-entity>
+<script>
+  // Генерация модели двойной спирали ДНК.
+  const dna = document.querySelector('#dna-model');
+  const colors = { A:'#28d9ff', T:'#ff6d9e', G:'#b58aff', C:'#76f0ad' };
+  const pairs = [['A','T'],['G','C'],['T','A'],['C','G']];
+  const steps = 52, turns = 5, radius = 1.15, height = 5.8;
 
-    <!-- VR-контроллеры -->
-    <a-entity
-      laser-controls="hand: right"
-      raycaster="objects: .clickable; far: 20"
-      line="color: #00eaff; opacity: 0.8">
-    </a-entity>
+  function addAtom(x,y,z,color,r=0.13) {
+    const atom = document.createElement('a-sphere');
+    atom.setAttribute('position',`${x} ${y} ${z}`);
+    atom.setAttribute('radius',r);
+    atom.setAttribute('material',`color:${color};emissive:${color};emissiveIntensity:0.55;metalness:0.2;roughness:0.25`);
+    dna.appendChild(atom);
+  }
+  function addBond(start,end,color,thickness=0.035) {
+    const a = new THREE.Vector3(...start), b = new THREE.Vector3(...end);
+    const direction = new THREE.Vector3().subVectors(b,a);
+    const bond = document.createElement('a-cylinder');
+    bond.setAttribute('position',a.clone().add(b).multiplyScalar(0.5));
+    bond.setAttribute('height',direction.length());
+    bond.setAttribute('radius',thickness);
+    bond.setAttribute('material',`color:${color};emissive:${color};emissiveIntensity:0.45;metalness:0.3`);
+    bond.object3D.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+    dna.appendChild(bond);
+  }
 
-    <a-entity
-      laser-controls="hand: left"
-      raycaster="objects: .clickable; far: 20"
-      line="color: #ff36a8; opacity: 0.8">
-    </a-entity>
+  for(let i=0;i<=steps;i++) {
+    const t=i/steps, angle=t*Math.PI*2*turns, y=t*height-height/2;
+    const x1=Math.cos(angle)*radius, z1=Math.sin(angle)*radius;
+    const x2=Math.cos(angle+Math.PI)*radius, z2=Math.sin(angle+Math.PI)*radius;
+    addAtom(x1,y,z1,'#28d9ff',0.105);
+    addAtom(x2,y,z2,'#ff6d9e',0.105);
+    if(i<steps) {
+      const next=(i+1)/steps, nextAngle=next*Math.PI*2*turns, nextY=next*height-height/2;
+      addBond([x1,y,z1],[Math.cos(nextAngle)*radius,nextY,Math.sin(nextAngle)*radius],'#28d9ff',0.045);
+      addBond([x2,y,z2],[Math.cos(nextAngle+Math.PI)*radius,nextY,Math.sin(nextAngle+Math.PI)*radius],'#ff6d9e',0.045);
+    }
+    if(i%3===0) {
+      const pair=pairs[Math.floor(i/3)%pairs.length];
+      const p1=[x1*0.88,y,z1*0.88], p2=[x2*0.88,y,z2*0.88];
+      const mid=[(p1[0]+p2[0])/2,y,(p1[2]+p2[2])/2];
+      addBond(p1,mid,colors[pair[0]],0.055);
+      addBond(mid,p2,colors[pair[1]],0.055);
+      addAtom(mid[0],mid[1],mid[2],colors[pair[0]],0.085);
+    }
+  }
 
-  </a-scene>
+  // Звёздные частицы.
+  const stars=document.querySelector('#stars');
+  for(let i=0;i<180;i++) {
+    const star=document.createElement('a-sphere');
+    const x=(Math.random()-0.5)*24, y=Math.random()*10-1, z=-Math.random()*22-1;
+    star.setAttribute('position',`${x} ${y} ${z}`);
+    star.setAttribute('radius',Math.random()*0.018+0.008);
+    star.setAttribute('material','color:#8bdfff;emissive:#4c9dff;emissiveIntensity:1.2');
+    stars.appendChild(star);
+  }
 
-  <script>
-    // Получение элементов интерфейса
-    const welcome = document.getElementById("welcome");
-    const startButton = document.getElementById("startButton");
-    const info = document.getElementById("info");
-    const hint = document.getElementById("hint");
-    const infoTitle = document.getElementById("infoTitle");
-    const infoText = document.getElementById("infoText");
-    const scene = document.querySelector("a-scene");
+  // Тексты для всех интерактивных экспонатов.
+  const information = {
+    cell: {
+      title:'1. КЛЕТКА',
+      body:'Клетка — основная структурная и функциональная единица живых организмов. Внутри клетки находятся различные структуры, которые выполняют важные задачи. В большинстве клеток организма человека ДНК находится в ядре.'
+    },
+    nucleus: {
+      title:'2. ЯДРО КЛЕТКИ',
+      body:'Ядро — структура клетки, в которой хранится основная часть наследственной информации. Оно окружено ядерной оболочкой. Внутри ядра находятся хромосомы, состоящие из ДНК и белков.'
+    },
+    chromosome: {
+      title:'3. ХРОМОСОМА',
+      body:'Хромосома — упакованная форма ДНК, связанной с белками. Такая упаковка помогает разместить длинные молекулы ДНК внутри ядра. У человека обычно 46 хромосом в большинстве клеток тела.'
+    },
+    dna: {
+      title:'4. МОЛЕКУЛА ДНК',
+      body:'ДНК — молекула, которая хранит наследственную информацию. Её структура напоминает закрученную лестницу — двойную спираль. Две цепи соединены парами азотистых оснований.'
+    },
+    gene: {
+      title:'5. ГЕН',
+      body:'Ген — участок молекулы ДНК, содержащий определённую наследственную информацию. Многие гены содержат инструкции для создания белков. Разные гены связаны с разными признаками и процессами организма.'
+    },
+    bases: {
+      title:'6. АЗОТИСТЫЕ ОСНОВАНИЯ',
+      body:'В ДНК есть четыре азотистых основания: аденин (A), тимин (T), гуанин (G) и цитозин (C). Аденин соединяется с тимином, а гуанин — с цитозином. Последовательность оснований хранит генетический код.'
+    },
+    function: {
+      title:'7. ФУНКЦИИ ДНК',
+      body:'ДНК хранит и передаёт наследственную информацию от клетки к клетке и от родителей потомству. Информация в ДНК помогает клеткам производить РНК и белки, которые необходимы для работы организма.'
+    }
+  };
 
-    // Запуск виртуального мира
-    startButton.addEventListener("click", function () {
-      welcome.classList.add("hidden");
-      info.classList.remove("hidden");
-      hint.classList.remove("hidden");
-    });
+  const panel=document.querySelector('#info-panel');
+  const panelTitle=document.querySelector('#panel-title');
+  const panelBody=document.querySelector('#panel-body');
 
-    // Информация об объектах
-    const objectsInfo = {
-      blueCube: {
-        title: "ГОЛУБОЙ КУБ",
-        text: "Интерактивный 3D-объект. Он демонстрирует создание и анимацию геометрических моделей."
-      },
+  function showInfo(key) {
+    const item=information[key];
+    if(!item) return;
+    panelTitle.setAttribute('value',item.title);
+    panelBody.setAttribute('value',item.body);
+    panel.setAttribute('visible',true);
+  }
 
-      pinkSphere: {
-        title: "РОЗОВАЯ СФЕРА",
-        text: "Сфера с анимацией движения. Она показывает возможности анимации в A-Frame."
-      },
+  // Любой объект с data-info открывает своё информационное окно.
+  document.querySelectorAll('[data-info]').forEach(object => {
+    object.addEventListener('click', () => showInfo(object.getAttribute('data-info')));
+  });
 
-      goldPyramid: {
-        title: "ЗОЛОТАЯ ПИРАМИДА",
-        text: "Геометрическая модель, созданная средствами HTML и A-Frame."
-      }
-    };
+  document.querySelector('#panel-close').addEventListener('click', () => {
+    panel.setAttribute('visible',false);
+  });
 
-    // Обработка выбора объектов
-    Object.keys(objectsInfo).forEach(function (id) {
-      const object = document.getElementById(id);
-
-      object.addEventListener("click", function () {
-        infoTitle.textContent = objectsInfo[id].title;
-        infoText.textContent = objectsInfo[id].text;
-      });
-    });
-
-    // Генерация футуристического города
-    const city = document.getElementById("city");
-
-    const buildings = [
-      [-9, -10, 2, 5, 2],
-      [-6, -12, 2, 7, 2],
-      [-3, -13, 2, 4, 2],
-      [3, -13, 2, 6, 2],
-      [6, -12, 2, 8, 2],
-      [9, -10, 2, 5, 2],
-      [-11, -5, 2, 6, 2],
-      [11, -5, 2, 7, 2],
-      [-10, 2, 2, 4, 2],
-      [10, 2, 2, 5, 2]
-    ];
-
-    const colors = [
-      "#123b68",
-      "#174c77",
-      "#202f64",
-      "#153b59",
-      "#254477"
-    ];
-
-    buildings.forEach(function (b, i) {
-      const building = document.createElement("a-box");
-
-      building.setAttribute("position",
-        `${b[0]} ${b[3] / 2} ${b[1]}`);
-
-      building.setAttribute("width", b[2]);
-      building.setAttribute("height", b[3]);
-      building.setAttribute("depth", b[4]);
-      building.setAttribute("color", colors[i % colors.length]);
-
-      building.setAttribute("material",
-        "metalness: 0.4; roughness: 0.4");
-
-      city.appendChild(building);
-
-      // Светящиеся окна
-      for (let y = 1; y < b[3] - 0.5; y += 1.2) {
-        for (let x = -0.5; x <= 0.5; x += 0.8) {
-          const window = document.createElement("a-box");
-
-          window.setAttribute("position",
-            `${b[0] + x} ${y} ${b[1] + b[4] / 2 + 0.015}`);
-
-          window.setAttribute("width", "0.35");
-          window.setAttribute("height", "0.4");
-          window.setAttribute("depth", "0.03");
-          window.setAttribute("color", "#00dfff");
-          window.setAttribute("material",
-            "emissive: #0088ff; emissiveIntensity: 1");
-
-          city.appendChild(window);
-        }
-      }
-    });
-
-    // Сообщение при загрузке
-    scene.addEventListener("loaded", function () {
-      console.log("VR-World PRO успешно загружен!");
-    });
-
-    // Сообщение при входе в VR
-    scene.addEventListener("enter-vr", function () {
-      console.log("Пользователь вошёл в VR!");
-    });
-  </script>
-
+  document.querySelector('#start').addEventListener('click', () => {
+    document.querySelector('#intro').style.display='none';
+  });
+</script>
 </body>
 </html>
