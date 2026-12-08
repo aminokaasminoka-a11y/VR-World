@@ -4,115 +4,464 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My VR World</title>
+  <title>VR-World PRO | Virtual Reality</title>
 
-  <!-- Библиотека для создания VR -->
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 
   <style>
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
+      background: #050817;
+      color: white;
+    }
+
+    #welcome {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at center, #183d70 0%, #090f29 55%, #030611 100%);
+    }
+
+    .menu {
+      width: 100%;
+      max-width: 650px;
+      padding: 35px 25px;
+      border: 1px solid #00d9ff;
+      border-radius: 22px;
+      background: rgba(5, 15, 40, 0.85);
+      box-shadow: 0 0 35px #008cff55;
+    }
+
+    h1 {
+      color: #00eaff;
+      font-size: clamp(32px, 7vw, 55px);
+      text-shadow: 0 0 20px #00bfff;
+      margin: 10px 0;
+    }
+
+    .subtitle {
+      color: #b9d9ff;
+      line-height: 1.6;
+    }
+
+    .main-button {
+      padding: 15px 30px;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #007bff, #00eaff);
+      color: #001327;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #info {
+      position: fixed;
+      z-index: 5;
+      top: 15px;
+      left: 15px;
+      width: min(320px, calc(100% - 30px));
+      padding: 15px;
+      border: 1px solid #00d9ff;
+      border-radius: 12px;
+      background: rgba(3, 12, 32, 0.88);
+      pointer-events: none;
+    }
+
+    #info h2 {
+      color: #00eaff;
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+
+    #info p {
+      color: #d5eaff;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    #hint {
+      position: fixed;
+      z-index: 5;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 90%;
+      padding: 10px 15px;
+      border-radius: 10px;
+      background: rgba(0, 10, 30, 0.8);
+      color: #b9eaff;
+      font-size: 12px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    a-scene {
+      position: fixed;
+      inset: 0;
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 
 <body>
 
-<a-scene background="color: #10152e"
-         webxr="optionalFeatures: local-floor">
+  <!-- Главное меню -->
+  <div id="welcome">
+    <div class="menu">
+      <div style="font-size:45px">🌌</div>
+      <h1>VR-WORLD PRO</h1>
 
-  <!-- Освещение -->
-  <a-entity light="type: ambient; intensity: 1.2"></a-entity>
-  <a-entity light="type: directional; intensity: 1.5"
-            position="-2 5 3"></a-entity>
+      <p class="subtitle">
+        Добро пожаловать в виртуальный мир будущего!
+        <br>
+        Исследуй город, изучай объекты
+        и погружайся в виртуальную реальность.
+      </p>
 
-  <!-- Небо -->
-  <a-sky color="#10152e"></a-sky>
+      <p style="color:#00eaff">
+        HTML • CSS • JavaScript • A-Frame • WebXR
+      </p>
 
-  <!-- Пол -->
-  <a-plane
-    position="0 0 0"
-    rotation="-90 0 0"
-    width="100"
-    height="100"
-    color="#202b45">
-  </a-plane>
+      <button class="main-button" id="startButton">
+        НАЧАТЬ ПУТЕШЕСТВИЕ
+      </button>
 
-  <!-- Центральная площадка -->
-  <a-cylinder
-    position="0 0.1 -4"
-    radius="3"
-    height="0.2"
-    color="#354d79">
-  </a-cylinder>
+      <p style="font-size:12px;color:#8daaca">
+        VR-World PRO | Educational Project 2026
+      </p>
+    </div>
+  </div>
 
-  <!-- Заголовок -->
-  <a-text
-    value="WELCOME TO MY VR WORLD"
-    position="0 3 -5"
-    align="center"
-    color="#00eaff"
-    width="8">
-  </a-text>
+  <!-- Информационная панель -->
+  <div id="info" class="hidden">
+    <h2 id="infoTitle">VR-WORLD PRO</h2>
+    <p id="infoText">
+      Исследуй виртуальный город и выбирай объекты.
+    </p>
+  </div>
 
-  <!-- Интерактивный объект 1 -->
-  <a-box
-    class="clickable"
-    position="-2 1.2 -4"
-    rotation="0 30 0"
-    color="#00d9ff"
-    animation="property: rotation; to: 0 390 0; loop: true; dur: 5000"
-    animation__hover="property: scale; startEvents: mouseenter; to: 1.3 1.3 1.3; dur: 300"
-    animation__leave="property: scale; startEvents: mouseleave; to: 1 1 1; dur: 300">
-  </a-box>
+  <div id="hint" class="hidden">
+    Наведи указатель на объект и нажми на него.
+    В VR используй контроллеры.
+  </div>
 
-  <!-- Интерактивный объект 2 -->
-  <a-sphere
-    class="clickable"
-    position="2 1.3 -4"
-    radius="0.8"
-    color="#ff3ca6"
-    animation="property: position; to: 2 2 -4; direction: alternate; loop: true; dur: 1800">
-  </a-sphere>
+  <!-- Виртуальный мир -->
+  <a-scene
+    background="color: #050817"
+    webxr="optionalFeatures: local-floor"
+    renderer="antialias: true; colorManagement: true"
+    vr-mode-ui="enabled: true">
 
-  <!-- Текст-подсказка -->
-  <a-text
-    value="Explore the virtual world!"
-    position="0 0.8 -3"
-    align="center"
-    color="white"
-    width="5">
-  </a-text>
+    <!-- Освещение -->
+    <a-entity
+      light="type: ambient; color: #a8c9ff; intensity: 0.8">
+    </a-entity>
 
-  <!-- Камера и управление взглядом -->
-  <a-entity position="0 0 0">
-    <a-camera
-      position="0 1.6 0"
-      look-controls
-      wasd-controls="acceleration: 20">
+    <a-entity
+      light="type: directional; color: #ffffff; intensity: 1.5"
+      position="-5 10 5">
+    </a-entity>
 
-      <a-cursor
-        raycaster="objects: .clickable"
-        color="#ffffff"
-        fuse="false">
-      </a-cursor>
+    <a-entity
+      light="type: point; color: #0088ff; intensity: 2"
+      position="0 5 -8">
+    </a-entity>
 
-    </a-camera>
-  </a-entity>
+    <!-- Небо -->
+    <a-sky color="#050817"></a-sky>
 
-  <!-- VR-контроллеры -->
-  <a-entity
-    laser-controls="hand: left"
-    raycaster="objects: .clickable">
-  </a-entity>
+    <!-- Звёзды -->
+    <a-sphere position="8 8 -15" radius="0.08"
+      color="#ffffff" material="emissive: #ffffff">
+    </a-sphere>
+    <a-sphere position="-9 6 -12" radius="0.07"
+      color="#00eaff" material="emissive: #00eaff">
+    </a-sphere>
+    <a-sphere position="4 9 -20" radius="0.09"
+      color="#ffffff" material="emissive: #ffffff">
+    </a-sphere>
+    <a-sphere position="-5 8 -18" radius="0.07"
+      color="#ffffff" material="emissive: #ffffff">
+    </a-sphere>
 
-  <a-entity
-    laser-controls="hand: right"
-    raycaster="objects: .clickable">
-  </a-entity>
+    <!-- Земля -->
+    <a-plane
+      position="0 0 0"
+      rotation="-90 0 0"
+      width="200"
+      height="200"
+      color="#111b35"
+      material="roughness: 0.8">
+    </a-plane>
 
-</a-scene>
+    <!-- Центральная площадка -->
+    <a-cylinder
+      position="0 0.12 -5"
+      radius="5"
+      height="0.25"
+      color="#172f59"
+      material="metalness: 0.5; roughness: 0.3">
+    </a-cylinder>
+
+    <!-- Светящаяся окантовка площадки -->
+    <a-torus
+      position="0 0.28 -5"
+      rotation="90 0 0"
+      radius="4.8"
+      radius-tubular="0.035"
+      color="#00d9ff"
+      material="emissive: #00aaff">
+    </a-torus>
+
+    <!-- Название мира -->
+    <a-text
+      value="WELCOME TO VR WORLD"
+      position="0 4 -8"
+      align="center"
+      color="#00eaff"
+      width="12"
+      material="emissive: #0088ff">
+    </a-text>
+
+    <!-- Центральный монумент -->
+    <a-cylinder
+      position="0 1.5 -5"
+      radius="0.35"
+      height="2.5"
+      color="#0088ff"
+      material="metalness: 0.8; roughness: 0.2">
+    </a-cylinder>
+
+    <a-sphere
+      position="0 3 -5"
+      radius="0.6"
+      color="#00eaff"
+      material="emissive: #00aaff; metalness: 0.5">
+    </a-sphere>
+
+    <!-- Декоративные световые кольца -->
+    <a-torus
+      position="0 3 -5"
+      radius="1"
+      radius-tubular="0.035"
+      color="#00eaff"
+      animation="property: rotation; to: 0 360 360; loop: true; dur: 10000">
+    </a-torus>
+
+    <!-- Интерактивный куб -->
+    <a-box
+      class="clickable"
+      id="blueCube"
+      position="-2 1.2 -3"
+      rotation="0 30 0"
+      color="#00cfff"
+      material="metalness: 0.5; roughness: 0.2; emissive: #004477"
+      animation="property: rotation; to: 360 390 360; loop: true; dur: 10000">
+    </a-box>
+
+    <!-- Интерактивный шар -->
+    <a-sphere
+      class="clickable"
+      id="pinkSphere"
+      position="2 1.5 -3"
+      radius="0.7"
+      color="#ff36a8"
+      material="emissive: #8c004d"
+      animation="property: position; to: 2 2.2 -3; direction: alternate; loop: true; dur: 1800">
+    </a-sphere>
+
+    <!-- Интерактивная пирамида -->
+    <a-cone
+      class="clickable"
+      id="goldPyramid"
+      position="0 1.2 -1.5"
+      radius-bottom="0.8"
+      radius-top="0"
+      height="1.5"
+      color="#ffd166"
+      material="metalness: 0.6; roughness: 0.3">
+    </a-cone>
+
+    <!-- Город: здания создаются JavaScript -->
+    <a-entity id="city"></a-entity>
+
+    <!-- Деревья -->
+    <a-entity position="-7 0 -5">
+      <a-cylinder position="0 1 0" radius="0.15"
+        height="2" color="#795548"></a-cylinder>
+      <a-sphere position="0 2.2 0" radius="0.9"
+        color="#00a878"></a-sphere>
+    </a-entity>
+
+    <a-entity position="7 0 -5">
+      <a-cylinder position="0 1 0" radius="0.15"
+        height="2" color="#795548"></a-cylinder>
+      <a-sphere position="0 2.2 0" radius="0.9"
+        color="#00a878"></a-sphere>
+    </a-entity>
+
+    <!-- Камера -->
+    <a-entity position="0 0 0">
+      <a-camera
+        position="0 1.6 0"
+        wasd-controls="acceleration: 20"
+        look-controls>
+
+        <a-cursor
+          cursor="rayOrigin: mouse; fuse: false"
+          raycaster="objects: .clickable"
+          color="#00eaff">
+        </a-cursor>
+
+      </a-camera>
+    </a-entity>
+
+    <!-- VR-контроллеры -->
+    <a-entity
+      laser-controls="hand: right"
+      raycaster="objects: .clickable; far: 20"
+      line="color: #00eaff; opacity: 0.8">
+    </a-entity>
+
+    <a-entity
+      laser-controls="hand: left"
+      raycaster="objects: .clickable; far: 20"
+      line="color: #ff36a8; opacity: 0.8">
+    </a-entity>
+
+  </a-scene>
+
+  <script>
+    // Получение элементов интерфейса
+    const welcome = document.getElementById("welcome");
+    const startButton = document.getElementById("startButton");
+    const info = document.getElementById("info");
+    const hint = document.getElementById("hint");
+    const infoTitle = document.getElementById("infoTitle");
+    const infoText = document.getElementById("infoText");
+    const scene = document.querySelector("a-scene");
+
+    // Запуск виртуального мира
+    startButton.addEventListener("click", function () {
+      welcome.classList.add("hidden");
+      info.classList.remove("hidden");
+      hint.classList.remove("hidden");
+    });
+
+    // Информация об объектах
+    const objectsInfo = {
+      blueCube: {
+        title: "ГОЛУБОЙ КУБ",
+        text: "Интерактивный 3D-объект. Он демонстрирует создание и анимацию геометрических моделей."
+      },
+
+      pinkSphere: {
+        title: "РОЗОВАЯ СФЕРА",
+        text: "Сфера с анимацией движения. Она показывает возможности анимации в A-Frame."
+      },
+
+      goldPyramid: {
+        title: "ЗОЛОТАЯ ПИРАМИДА",
+        text: "Геометрическая модель, созданная средствами HTML и A-Frame."
+      }
+    };
+
+    // Обработка выбора объектов
+    Object.keys(objectsInfo).forEach(function (id) {
+      const object = document.getElementById(id);
+
+      object.addEventListener("click", function () {
+        infoTitle.textContent = objectsInfo[id].title;
+        infoText.textContent = objectsInfo[id].text;
+      });
+    });
+
+    // Генерация футуристического города
+    const city = document.getElementById("city");
+
+    const buildings = [
+      [-9, -10, 2, 5, 2],
+      [-6, -12, 2, 7, 2],
+      [-3, -13, 2, 4, 2],
+      [3, -13, 2, 6, 2],
+      [6, -12, 2, 8, 2],
+      [9, -10, 2, 5, 2],
+      [-11, -5, 2, 6, 2],
+      [11, -5, 2, 7, 2],
+      [-10, 2, 2, 4, 2],
+      [10, 2, 2, 5, 2]
+    ];
+
+    const colors = [
+      "#123b68",
+      "#174c77",
+      "#202f64",
+      "#153b59",
+      "#254477"
+    ];
+
+    buildings.forEach(function (b, i) {
+      const building = document.createElement("a-box");
+
+      building.setAttribute("position",
+        `${b[0]} ${b[3] / 2} ${b[1]}`);
+
+      building.setAttribute("width", b[2]);
+      building.setAttribute("height", b[3]);
+      building.setAttribute("depth", b[4]);
+      building.setAttribute("color", colors[i % colors.length]);
+
+      building.setAttribute("material",
+        "metalness: 0.4; roughness: 0.4");
+
+      city.appendChild(building);
+
+      // Светящиеся окна
+      for (let y = 1; y < b[3] - 0.5; y += 1.2) {
+        for (let x = -0.5; x <= 0.5; x += 0.8) {
+          const window = document.createElement("a-box");
+
+          window.setAttribute("position",
+            `${b[0] + x} ${y} ${b[1] + b[4] / 2 + 0.015}`);
+
+          window.setAttribute("width", "0.35");
+          window.setAttribute("height", "0.4");
+          window.setAttribute("depth", "0.03");
+          window.setAttribute("color", "#00dfff");
+          window.setAttribute("material",
+            "emissive: #0088ff; emissiveIntensity: 1");
+
+          city.appendChild(window);
+        }
+      }
+    });
+
+    // Сообщение при загрузке
+    scene.addEventListener("loaded", function () {
+      console.log("VR-World PRO успешно загружен!");
+    });
+
+    // Сообщение при входе в VR
+    scene.addEventListener("enter-vr", function () {
+      console.log("Пользователь вошёл в VR!");
+    });
+  </script>
 
 </body>
 </html>
