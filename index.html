@@ -1,289 +1,332 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VR-экскурсия — Путешествие внутрь ДНК</title>
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <style>
-    html, body { margin:0; width:100%; height:100%; overflow:hidden; font-family:Arial,sans-serif; }
-    #intro {
-      position:fixed; z-index:10; inset:0; display:flex; align-items:center; justify-content:center;
-      padding:24px; box-sizing:border-box; color:#effaff; text-align:center;
-      background:radial-gradient(circle at center,rgba(18,54,91,.97),rgba(3,9,25,.99));
-    }
-    #intro .content { max-width:680px; }
-    #intro h1 { color:#62eaff; font-size:clamp(28px,5vw,48px); margin:0 0 14px; }
-    #intro p { line-height:1.65; color:#d3e7f5; }
-    #start {
-      border:0; border-radius:30px; padding:14px 28px; margin-top:12px;
-      background:linear-gradient(90deg,#16c9df,#657dff); color:white;
-      font-size:17px; font-weight:bold; cursor:pointer;
-    }
-    #hint {
-      position:fixed; z-index:5; left:14px; bottom:14px; max-width:340px;
-      padding:10px 13px; border:1px solid rgba(98,234,255,.35); border-radius:12px;
-      background:rgba(3,13,31,.82); color:#e4f8ff; font-size:13px; line-height:1.5;
-      pointer-events:none;
-    }
-    #hint strong { color:#62eaff; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNA QUEST — VR научное приключение</title>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#030817}
+  #intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:22px;
+    color:#f2f8ff;text-align:center;background:radial-gradient(ellipse at 50% 40%,#173b69 0%,#08152e 48%,#020611 100%)}
+  .intro-card{width:min(720px,100%);padding:clamp(22px,5vw,42px);border:1px solid #4adcf477;border-radius:26px;
+    background:linear-gradient(145deg,#0c2345eF,#071126f2);box-shadow:0 0 65px #1bbddc22}
+  .eyebrow{color:#6deaff;letter-spacing:4px;font-size:12px;font-weight:bold}
+  #intro h1{font-size:clamp(34px,7vw,64px);line-height:1.02;margin:14px 0;color:#fff;text-shadow:0 0 25px #35dfff88}
+  #intro h1 span{color:#61eaff}
+  #intro p{color:#c8d9ef;line-height:1.65}
+  #start{border:0;border-radius:30px;padding:15px 34px;margin-top:12px;background:linear-gradient(90deg,#16c9df,#657dff);
+    color:white;font-size:17px;font-weight:bold;cursor:pointer;box-shadow:0 8px 30px #16c9df44}
+  #start:hover{filter:brightness(1.15);transform:translateY(-1px)}
+  #hud{position:fixed;z-index:5;top:14px;left:14px;width:min(310px,calc(100vw - 28px));padding:13px 15px;
+    color:#eefaff;background:#06152bdc;border:1px solid #53dff455;border-radius:15px;backdrop-filter:blur(8px);pointer-events:none}
+  #hud .hud-title{font-size:11px;letter-spacing:2px;color:#62eaff;font-weight:bold}
+  #mission{font-size:14px;font-weight:bold;margin:7px 0}
+  #progress{height:7px;border-radius:10px;background:#203451;overflow:hidden}
+  #bar{height:100%;width:0%;background:linear-gradient(90deg,#1cd7df,#a47cff);transition:width .3s}
+  #stats{font-size:12px;color:#bcd1e8;margin-top:7px}
+  #hint{position:fixed;z-index:5;right:14px;bottom:14px;max-width:290px;padding:11px 14px;border:1px solid #53dff455;
+    border-radius:13px;background:#06152bdc;color:#e4f8ff;font-size:12px;line-height:1.5;pointer-events:none}
+  #hint b{color:#62eaff}
+  #toast{position:fixed;z-index:15;top:90px;left:50%;transform:translateX(-50%);padding:11px 18px;border-radius:30px;
+    color:#fff;background:#102b4eee;border:1px solid #62eaff88;box-shadow:0 0 28px #26dfff33;
+    opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;font-size:14px;max-width:90vw}
+  #toast.show{opacity:1}
+  @media(max-width:600px){#hint{right:10px;bottom:10px;max-width:210px;font-size:11px}#hud{top:10px;left:10px}}
+</style>
 </head>
 <body>
 
 <div id="intro">
-  <div class="content">
-    <h1>ПУТЕШЕСТВИЕ ВНУТРЬ ДНК</h1>
-    <p>Отправляйтесь в виртуальную научную лабораторию! Пройдите путь от клетки до молекулы ДНК, изучите ядро, хромосомы, гены и азотистые основания.</p>
-    <p><strong>Как исследовать:</strong> наведите курсор на светящийся объект и нажмите на него. Откроется окно с информацией. Для перемещения используйте WASD, для обзора — мышь.</p>
-    <button id="start">Начать экскурсию</button>
+  <div class="intro-card">
+    <div class="eyebrow">VIRTUAL SCIENCE ADVENTURE</div>
+    <h1>DNA <span>QUEST</span></h1>
+    <p><b>Миссия: раскрыть тайну жизни.</b><br>Ты — исследователь внутри виртуальной лаборатории. Пройди маршрут от клетки до генетического кода, изучи объекты и собери энергетические образцы ДНК.</p>
+    <p>🖱 Мышь — осмотр · WASD — движение · Клик по объектам — взаимодействие<br>🥽 Нажми кнопку VR внизу экрана, чтобы войти в режим очков.</p>
+    <button id="start">НАЧАТЬ МИССИЮ</button>
   </div>
 </div>
 
-<div id="hint">
-  <strong>VR-ЭКСКУРСИЯ ПО ДНК</strong><br>
-  Нажмите на любой светящийся объект, чтобы открыть описание.<br>
-  WASD — движение · мышь — обзор · VR — режим очков
+<div id="hud">
+  <div class="hud-title">DNA QUEST · ЖУРНАЛ ИССЛЕДОВАТЕЛЯ</div>
+  <div id="mission">Миссия: изучить объекты лаборатории</div>
+  <div id="progress"><div id="bar"></div></div>
+  <div id="stats">Объекты: 0/7 · Образцы: 0/5</div>
 </div>
+<div id="toast"></div>
+<div id="hint"><b>УПРАВЛЕНИЕ</b><br>Нажми на светящийся объект, чтобы изучить его.<br>Собирай голубые энергетические сферы.<br>WASD — движение · мышь — обзор</div>
 
-<a-scene background="color:#030817"
-  renderer="colorManagement:true; physicallyCorrectLights:true"
+<a-scene background="color:#020713" renderer="colorManagement:true; physicallyCorrectLights:true"
   webxr="optionalFeatures: local-floor" vr-mode-ui="enabled:true">
 
-  <a-entity light="type:ambient;color:#9bb9ff;intensity:0.8"></a-entity>
-  <a-entity light="type:point;color:#31cfff;intensity:2.2;distance:28" position="0 5 -6"></a-entity>
-  <a-entity light="type:point;color:#9c67ff;intensity:1.7;distance:22" position="-5 2 -8"></a-entity>
-  <a-entity light="type:point;color:#ff5eaa;intensity:1.4;distance:20" position="5 3 -8"></a-entity>
-  <a-sky color="#030817"></a-sky>
+  <a-assets>
+    <a-mixin id="glow" material="emissive:#42dfff;emissiveIntensity:1.2;metalness:.25;roughness:.2"></a-mixin>
+  </a-assets>
+
+  <!-- Атмосфера и освещение -->
+  <a-sky color="#020713"></a-sky>
+  <a-entity light="type:ambient;color:#9bb9ff;intensity:.72"></a-entity>
+  <a-entity light="type:point;color:#25cfff;intensity:2.5;distance:30" position="0 5 -7"></a-entity>
+  <a-entity light="type:point;color:#9165ff;intensity:2;distance:22" position="-6 2 -8"></a-entity>
+  <a-entity light="type:point;color:#ff5eaa;intensity:1.6;distance:22" position="6 3 -8"></a-entity>
   <a-entity id="stars"></a-entity>
 
-  <a-cylinder position="0 -0.16 -7" radius="13" height="0.25"
-    material="color:#101d3a;metalness:0.45;roughness:0.5"></a-cylinder>
-  <a-torus position="0 -0.025 -7" rotation="-90 0 0" radius="9.8" radius-tubular="0.025"
-    material="color:#1bbddc;emissive:#087a9c;emissiveIntensity:1.2"></a-torus>
-  <a-torus position="0 -0.02 -7" rotation="-90 0 0" radius="7.6" radius-tubular="0.018"
-    material="color:#795cff;emissive:#3920a5;emissiveIntensity:1"></a-torus>
+  <!-- Пол, кольца и дорожка -->
+  <a-cylinder position="0 -.18 -8" radius="15" height=".28"
+    material="color:#09172d;metalness:.55;roughness:.38"></a-cylinder>
+  <a-torus position="0 -.025 -8" rotation="-90 0 0" radius="11.5" radius-tubular=".035"
+    material="color:#1bbddc;emissive:#087a9c;emissiveIntensity:1.4"></a-torus>
+  <a-torus position="0 -.015 -8" rotation="-90 0 0" radius="8.5" radius-tubular=".022"
+    material="color:#795cff;emissive:#3920a5;emissiveIntensity:1.2"></a-torus>
+  <a-plane position="0 -.025 -8" rotation="-90 0 0" width="3.2" height="18"
+    material="color:#12365b;opacity:.42;transparent:true"></a-plane>
 
-  <a-text value="DNA EXPLORATION LAB" position="0 4.35 -7" align="center"
-    color="#69eaff" width="8" letter-spacing="3"></a-text>
-  <a-text value="ОТ КЛЕТКИ ДО ГЕНЕТИЧЕСКОГО КОДА" position="0 3.95 -7"
-    align="center" color="#d9eaff" width="5.5"></a-text>
+  <a-text value="DNA QUEST" position="0 4.6 -8" align="center" color="#69eaff" width="9" letter-spacing="4"></a-text>
+  <a-text value="THE SECRET OF LIFE · НАУЧНАЯ ЭКСПЕДИЦИЯ" position="0 4.15 -8"
+    align="center" color="#d9eaff" width="5.8"></a-text>
 
-  <!-- Центральная модель ДНК -->
-  <a-entity id="dna-model" position="0 0.2 -7"></a-entity>
+  <!-- Портал входа -->
+  <a-torus position="0 1.8 -2.3" radius="1.35" radius-tubular=".075"
+    material="color:#38dcff;emissive:#16a9db;emissiveIntensity:1.8"
+    animation="property:rotation;to:0 0 360;dur:18000;loop:true"></a-torus>
+  <a-torus position="0 1.8 -2.3" radius="1.12" radius-tubular=".025"
+    material="color:#a27bff;emissive:#7048df;emissiveIntensity:1.6"
+    animation="property:rotation;to:0 0 -360;dur:12000;loop:true"></a-torus>
+  <a-text value="ВХОД В МИКРОМИР" position="0 .05 -2.3" align="center" color="#8ceeff" width="3"></a-text>
 
-  <!-- Экспонат: клетка и ядро -->
-  <a-entity id="cell-exhibit" position="-5.0 1.45 -7">
-    <a-sphere radius="1.05" material="color:#42bde8;opacity:0.22;transparent:true;side:double"
-      class="clickable" data-info="cell"></a-sphere>
-    <a-torus radius="1.05" radius-tubular="0.045"
-      material="color:#54dfff;emissive:#168db8;emissiveIntensity:1.1"></a-torus>
-    <a-sphere radius="0.42" position="0.12 0.04 0"
-      material="color:#a77aff;emissive:#5730a4;emissiveIntensity:0.55"
-      class="clickable" data-info="nucleus"></a-sphere>
-    <a-sphere radius="0.13" position="-0.48 0.42 0.18" color="#ff9a72"></a-sphere>
-    <a-sphere radius="0.11" position="0.58 -0.35 0.2" color="#72e6ad"></a-sphere>
-    <a-text value="КЛЕТКА" position="0 -1.38 0" align="center" color="#8deeff" width="3"></a-text>
-  </a-entity>
+  <!-- Центральная молекула ДНК -->
+  <a-entity id="dna-model" position="0 .35 -8"
+    animation="property:rotation;to:0 360 0;dur:90000;loop:true"></a-entity>
 
-  <!-- Экспонат: хромосома -->
-  <a-entity id="chromosome-exhibit" position="5.0 1.5 -7">
-    <a-entity class="clickable" data-info="chromosome">
-      <a-cylinder position="-0.28 0.35 0" rotation="0 0 -35" radius="0.13" height="1.55"
-        material="color:#ff6eaa;emissive:#a51d56;emissiveIntensity:0.6"></a-cylinder>
-      <a-cylinder position="0.28 0.35 0" rotation="0 0 35" radius="0.13" height="1.55"
-        material="color:#a77aff;emissive:#5932a5;emissiveIntensity:0.6"></a-cylinder>
-      <a-cylinder position="-0.28 -0.35 0" rotation="0 0 35" radius="0.13" height="1.55"
-        material="color:#ff6eaa;emissive:#a51d56;emissiveIntensity:0.6"></a-cylinder>
-      <a-cylinder position="0.28 -0.35 0" rotation="0 0 -35" radius="0.13" height="1.55"
-        material="color:#a77aff;emissive:#5932a5;emissiveIntensity:0.6"></a-cylinder>
-      <a-sphere radius="0.19" color="#f5c7ff"></a-sphere>
-    </a-entity>
-    <a-text value="ХРОМОСОМА" position="0 -1.35 0" align="center" color="#d2b8ff" width="3"></a-text>
-  </a-entity>
-
-  <!-- Интерактивные точки экскурсии -->
-  <a-entity id="stations">
-    <a-entity class="info-point clickable" data-info="dna" position="-3.0 2.65 -4.6">
-      <a-sphere radius="0.22" material="color:#62eaff;emissive:#16b9df;emissiveIntensity:1.4"
-        animation="property:scale;to:1.2 1.2 1.2;direction:alternate;dur:1100;loop:true"></a-sphere>
-      <a-text value="ДВОЙНАЯ СПИРАЛЬ" position="0 0.48 0" align="center" color="#7deeff" width="3"></a-text>
+  <!-- Интерактивные экспонаты -->
+  <a-entity id="exhibits">
+    <a-entity position="-5.2 1.55 -7">
+      <a-sphere radius="1.02" material="color:#42bde8;opacity:.2;transparent:true;side:double"
+        class="clickable" data-info="cell"></a-sphere>
+      <a-torus radius="1.02" radius-tubular=".045" material="color:#54dfff;emissive:#168db8;emissiveIntensity:1.3"></a-torus>
+      <a-sphere radius=".38" position=".12 .03 0" material="color:#a77aff;emissive:#5730a4;emissiveIntensity:.8"
+        class="clickable" data-info="nucleus"></a-sphere>
+      <a-text value="КЛЕТКА / ЯДРО" position="0 -1.35 0" align="center" color="#8deeff" width="3.2"></a-text>
     </a-entity>
 
-    <a-entity class="info-point clickable" data-info="gene" position="3.0 2.65 -4.6">
-      <a-sphere radius="0.22" material="color:#76f0ad;emissive:#168b55;emissiveIntensity:1.4"
-        animation="property:scale;to:1.2 1.2 1.2;direction:alternate;dur:1250;loop:true"></a-sphere>
-      <a-text value="ГЕНЫ" position="0 0.48 0" align="center" color="#9dffca" width="2"></a-text>
-    </a-entity>
-
-    <a-entity class="info-point clickable" data-info="bases" position="-3.1 0.7 -2.8">
-      <a-sphere radius="0.22" material="color:#ff77ac;emissive:#d92e76;emissiveIntensity:1.4"
-        animation="property:scale;to:1.2 1.2 1.2;direction:alternate;dur:1400;loop:true"></a-sphere>
-      <a-text value="ОСНОВАНИЯ" position="0 0.48 0" align="center" color="#ff9bc0" width="2.5"></a-text>
-    </a-entity>
-
-    <a-entity class="info-point clickable" data-info="function" position="3.1 0.7 -2.8">
-      <a-sphere radius="0.22" material="color:#b58aff;emissive:#7442d4;emissiveIntensity:1.4"
-        animation="property:scale;to:1.2 1.2 1.2;direction:alternate;dur:1550;loop:true"></a-sphere>
-      <a-text value="ФУНКЦИИ ДНК" position="0 0.48 0" align="center" color="#c9adff" width="2.7"></a-text>
+    <a-entity position="5.2 1.55 -7">
+      <a-entity class="clickable" data-info="chromosome">
+        <a-cylinder position="-.28 .34 0" rotation="0 0 -35" radius=".13" height="1.55"
+          material="color:#ff6eaa;emissive:#a51d56;emissiveIntensity:.8"></a-cylinder>
+        <a-cylinder position=".28 .34 0" rotation="0 0 35" radius=".13" height="1.55"
+          material="color:#a77aff;emissive:#5932a5;emissiveIntensity:.8"></a-cylinder>
+        <a-cylinder position="-.28 -.34 0" rotation="0 0 35" radius=".13" height="1.55"
+          material="color:#ff6eaa;emissive:#a51d56;emissiveIntensity:.8"></a-cylinder>
+        <a-cylinder position=".28 -.34 0" rotation="0 0 -35" radius=".13" height="1.55"
+          material="color:#a77aff;emissive:#5932a5;emissiveIntensity:.8"></a-cylinder>
+        <a-sphere radius=".19" color="#f5c7ff"></a-sphere>
+      </a-entity>
+      <a-text value="ХРОМОСОМА" position="0 -1.35 0" align="center" color="#d2b8ff" width="3"></a-text>
     </a-entity>
   </a-entity>
 
-  <!-- Всплывающее информационное окно в VR-пространстве -->
-  <a-entity id="info-panel" position="0 2.0 -3.25" visible="false">
-    <a-plane width="4.8" height="2.05" color="#07172d"
-      material="opacity:0.97;transparent:true;side:double"></a-plane>
-    <a-text id="panel-title" value="" position="0 0.72 0.03"
-      align="center" color="#62eaff" width="4.4" wrap-count="42"></a-text>
-    <a-text id="panel-body" value="" position="-2.12 0.34 0.03"
-      align="left" anchor="left" baseline="top" color="#f0f7ff"
-      width="4.25" wrap-count="55" line-height="54"></a-text>
-    <a-entity id="panel-close" class="clickable" position="2.22 0.87 0.06">
-      <a-circle radius="0.14" color="#ff648f"></a-circle>
-      <a-text value="X" align="center" position="0 0 0.02" color="white" width="0.7"></a-text>
+  <!-- Точки изучения: при нажатии открывают карточки -->
+  <a-entity class="clickable info-point" data-info="dna" position="-3.1 2.8 -5">
+    <a-sphere radius=".24" material="color:#62eaff;emissive:#16b9df;emissiveIntensity:1.7"
+      animation="property:scale;to:1.3 1.3 1.3;direction:alternate;dur:1000;loop:true"></a-sphere>
+    <a-text value="ДВОЙНАЯ СПИРАЛЬ" position="0 .5 0" align="center" color="#7deeff" width="3.2"></a-text>
+  </a-entity>
+  <a-entity class="clickable info-point" data-info="gene" position="3.1 2.8 -5">
+    <a-sphere radius=".24" material="color:#76f0ad;emissive:#168b55;emissiveIntensity:1.7"
+      animation="property:scale;to:1.3 1.3 1.3;direction:alternate;dur:1150;loop:true"></a-sphere>
+    <a-text value="ГЕНЫ" position="0 .5 0" align="center" color="#9dffca" width="2"></a-text>
+  </a-entity>
+  <a-entity class="clickable info-point" data-info="bases" position="-3.2 .65 -3.4">
+    <a-sphere radius=".24" material="color:#ff77ac;emissive:#d92e76;emissiveIntensity:1.7"
+      animation="property:scale;to:1.3 1.3 1.3;direction:alternate;dur:1300;loop:true"></a-sphere>
+    <a-text value="АЗОТИСТЫЕ ОСНОВАНИЯ" position="0 .5 0" align="center" color="#ff9bc0" width="3.6"></a-text>
+  </a-entity>
+  <a-entity class="clickable info-point" data-info="function" position="3.2 .65 -3.4">
+    <a-sphere radius=".24" material="color:#b58aff;emissive:#7442d4;emissiveIntensity:1.7"
+      animation="property:scale;to:1.3 1.3 1.3;direction:alternate;dur:1450;loop:true"></a-sphere>
+    <a-text value="ФУНКЦИИ ДНК" position="0 .5 0" align="center" color="#c9adff" width="3"></a-text>
+  </a-entity>
+
+  <!-- Пять собираемых энергетических образцов -->
+  <a-entity id="collectibles">
+    <a-entity class="clickable sample" data-sample="1" position="-4 1 -10">
+      <a-octahedron radius=".28" material="color:#52eaff;emissive:#14bde8;emissiveIntensity:1.8"
+        animation="property:rotation;to:360 360 0;dur:4500;loop:true"></a-octahedron>
+      <a-point-light color="#28dfff" intensity="1.2" distance="2"></a-point-light>
+    </a-entity>
+    <a-entity class="clickable sample" data-sample="2" position="4 1.2 -10">
+      <a-octahedron radius=".28" material="color:#52eaff;emissive:#14bde8;emissiveIntensity:1.8"
+        animation="property:rotation;to:360 360 0;dur:4200;loop:true"></a-octahedron>
+      <a-point-light color="#28dfff" intensity="1.2" distance="2"></a-point-light>
+    </a-entity>
+    <a-entity class="clickable sample" data-sample="3" position="-5 2.6 -4">
+      <a-octahedron radius=".28" material="color:#52eaff;emissive:#14bde8;emissiveIntensity:1.8"
+        animation="property:rotation;to:360 360 0;dur:3900;loop:true"></a-octahedron>
+      <a-point-light color="#28dfff" intensity="1.2" distance="2"></a-point-light>
+    </a-entity>
+    <a-entity class="clickable sample" data-sample="4" position="5 2.6 -4">
+      <a-octahedron radius=".28" material="color:#52eaff;emissive:#14bde8;emissiveIntensity:1.8"
+        animation="property:rotation;to:360 360 0;dur:4300;loop:true"></a-octahedron>
+      <a-point-light color="#28dfff" intensity="1.2" distance="2"></a-point-light>
+    </a-entity>
+    <a-entity class="clickable sample" data-sample="5" position="0 3.4 -11">
+      <a-octahedron radius=".32" material="color:#b58aff;emissive:#7442d4;emissiveIntensity:2"
+        animation="property:rotation;to:0 360 360;dur:3500;loop:true"></a-octahedron>
+      <a-point-light color="#a77aff" intensity="1.5" distance="2"></a-point-light>
     </a-entity>
   </a-entity>
 
-  <!-- Легенда -->
-  <a-entity position="-4.8 0.2 -3.7">
-    <a-text value="ЦВЕТОВАЯ КАРТА" color="#8deeff" width="2.4"></a-text>
-    <a-sphere position="0 -0.35 0" radius="0.08" color="#28d9ff"></a-sphere>
-    <a-text value="Аденин (A)" position="0.2 -0.4 0" color="white" width="1.8"></a-text>
-    <a-sphere position="0 -0.68 0" radius="0.08" color="#ff6d9e"></a-sphere>
-    <a-text value="Тимин (T)" position="0.2 -0.73 0" color="white" width="1.8"></a-text>
-    <a-sphere position="0 -1.01 0" radius="0.08" color="#b58aff"></a-sphere>
-    <a-text value="Гуанин (G)" position="0.2 -1.06 0" color="white" width="1.8"></a-text>
-    <a-sphere position="0 -1.34 0" radius="0.08" color="#76f0ad"></a-sphere>
-    <a-text value="Цитозин (C)" position="0.2 -1.39 0" color="white" width="1.8"></a-text>
+  <!-- Информационная панель, всегда обращена к посетителю -->
+  <a-entity id="info-panel" position="0 2.0 -3.15" visible="false">
+    <a-plane width="4.9" height="2.15" material="color:#07172d;opacity:.97;transparent:true;side:double"></a-plane>
+    <a-text id="panel-title" value="" position="0 .76 .03" align="center" color="#62eaff" width="4.4"></a-text>
+    <a-text id="panel-body" value="" position="-2.17 .35 .03" align="left" anchor="left" baseline="top"
+      color="#f0f7ff" width="4.35" wrap-count="55" line-height="54"></a-text>
+    <a-entity id="panel-close" class="clickable" position="2.25 .92 .06">
+      <a-circle radius=".14" color="#ff648f"></a-circle>
+      <a-text value="X" align="center" position="0 0 .02" color="white" width=".7"></a-text>
+    </a-entity>
   </a-entity>
 
+  <!-- Подсказка о сборе образцов в мире -->
+  <a-text value="СОБЕРИ 5 ЭНЕРГЕТИЧЕСКИХ ОБРАЗЦОВ" position="0 .35 -12.5"
+    align="center" color="#78eaff" width="4.8"></a-text>
+
+  <!-- Камера и VR-контроллеры -->
   <a-entity id="rig" position="0 0 1.5">
     <a-camera position="0 1.6 0" look-controls wasd-controls="acceleration:18">
-      <a-cursor color="#ffffff" fuse="false"
-        raycaster="objects:.clickable;far:18"
-        material="shader:flat;opacity:0.95"></a-cursor>
+      <a-cursor color="#ffffff" fuse="false" raycaster="objects:.clickable;far:20"
+        material="shader:flat;opacity:.95"></a-cursor>
     </a-camera>
   </a-entity>
-  <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:18"
-    line="color:#62eaff"></a-entity>
-  <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:18"
-    line="color:#62eaff"></a-entity>
+  <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:20" line="color:#62eaff"></a-entity>
+  <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:20" line="color:#62eaff"></a-entity>
 </a-scene>
 
 <script>
-  // Генерация модели двойной спирали ДНК.
-  const dna = document.querySelector('#dna-model');
-  const colors = { A:'#28d9ff', T:'#ff6d9e', G:'#b58aff', C:'#76f0ad' };
-  const pairs = [['A','T'],['G','C'],['T','A'],['C','G']];
-  const steps = 52, turns = 5, radius = 1.15, height = 5.8;
+  // Создание двойной спирали из двух цепей и пар оснований.
+  const dna=document.querySelector('#dna-model');
+  const colors={A:'#28d9ff',T:'#ff6d9e',G:'#b58aff',C:'#76f0ad'};
+  const pairs=[['A','T'],['G','C'],['T','A'],['C','G']];
+  const steps=64,turns=5,radius=1.12,height=6.2;
 
-  function addAtom(x,y,z,color,r=0.13) {
-    const atom = document.createElement('a-sphere');
-    atom.setAttribute('position',`${x} ${y} ${z}`);
-    atom.setAttribute('radius',r);
-    atom.setAttribute('material',`color:${color};emissive:${color};emissiveIntensity:0.55;metalness:0.2;roughness:0.25`);
-    dna.appendChild(atom);
+  function atom(x,y,z,color,r=.13){
+    const el=document.createElement('a-sphere');
+    el.setAttribute('position',`${x} ${y} ${z}`);el.setAttribute('radius',r);
+    el.setAttribute('material',`color:${color};emissive:${color};emissiveIntensity:.65;metalness:.25;roughness:.2`);
+    dna.appendChild(el);
   }
-  function addBond(start,end,color,thickness=0.035) {
-    const a = new THREE.Vector3(...start), b = new THREE.Vector3(...end);
-    const direction = new THREE.Vector3().subVectors(b,a);
-    const bond = document.createElement('a-cylinder');
-    bond.setAttribute('position',a.clone().add(b).multiplyScalar(0.5));
-    bond.setAttribute('height',direction.length());
-    bond.setAttribute('radius',thickness);
-    bond.setAttribute('material',`color:${color};emissive:${color};emissiveIntensity:0.45;metalness:0.3`);
-    bond.object3D.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
-    dna.appendChild(bond);
+  function bond(p1,p2,color,thick=.04){
+    const a=new THREE.Vector3(...p1),b=new THREE.Vector3(...p2),d=new THREE.Vector3().subVectors(b,a);
+    const el=document.createElement('a-cylinder');
+    el.setAttribute('position',a.clone().add(b).multiplyScalar(.5));
+    el.setAttribute('height',d.length());el.setAttribute('radius',thick);
+    el.setAttribute('material',`color:${color};emissive:${color};emissiveIntensity:.5`);
+    el.object3D.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+    dna.appendChild(el);
   }
-
-  for(let i=0;i<=steps;i++) {
-    const t=i/steps, angle=t*Math.PI*2*turns, y=t*height-height/2;
-    const x1=Math.cos(angle)*radius, z1=Math.sin(angle)*radius;
-    const x2=Math.cos(angle+Math.PI)*radius, z2=Math.sin(angle+Math.PI)*radius;
-    addAtom(x1,y,z1,'#28d9ff',0.105);
-    addAtom(x2,y,z2,'#ff6d9e',0.105);
-    if(i<steps) {
-      const next=(i+1)/steps, nextAngle=next*Math.PI*2*turns, nextY=next*height-height/2;
-      addBond([x1,y,z1],[Math.cos(nextAngle)*radius,nextY,Math.sin(nextAngle)*radius],'#28d9ff',0.045);
-      addBond([x2,y,z2],[Math.cos(nextAngle+Math.PI)*radius,nextY,Math.sin(nextAngle+Math.PI)*radius],'#ff6d9e',0.045);
+  for(let i=0;i<=steps;i++){
+    const t=i/steps,ang=t*Math.PI*2*turns,y=t*height-height/2;
+    const x1=Math.cos(ang)*radius,z1=Math.sin(ang)*radius;
+    const x2=Math.cos(ang+Math.PI)*radius,z2=Math.sin(ang+Math.PI)*radius;
+    atom(x1,y,z1,'#28d9ff',.105);atom(x2,y,z2,'#ff6d9e',.105);
+    if(i<steps){
+      const nt=(i+1)/steps,na=nt*Math.PI*2*turns,ny=nt*height-height/2;
+      bond([x1,y,z1],[Math.cos(na)*radius,ny,Math.sin(na)*radius],'#28d9ff',.045);
+      bond([x2,y,z2],[Math.cos(na+Math.PI)*radius,ny,Math.sin(na+Math.PI)*radius],'#ff6d9e',.045);
     }
-    if(i%3===0) {
-      const pair=pairs[Math.floor(i/3)%pairs.length];
-      const p1=[x1*0.88,y,z1*0.88], p2=[x2*0.88,y,z2*0.88];
+    if(i%3===0){
+      const pair=pairs[Math.floor(i/3)%4],p1=[x1*.88,y,z1*.88],p2=[x2*.88,y,z2*.88];
       const mid=[(p1[0]+p2[0])/2,y,(p1[2]+p2[2])/2];
-      addBond(p1,mid,colors[pair[0]],0.055);
-      addBond(mid,p2,colors[pair[1]],0.055);
-      addAtom(mid[0],mid[1],mid[2],colors[pair[0]],0.085);
+      bond(p1,mid,colors[pair[0]],.055);bond(mid,p2,colors[pair[1]],.055);
+      atom(mid[0],mid[1],mid[2],colors[pair[0]],.08);
     }
   }
 
-  // Звёздные частицы.
+  // Декоративные частицы.
   const stars=document.querySelector('#stars');
-  for(let i=0;i<180;i++) {
-    const star=document.createElement('a-sphere');
-    const x=(Math.random()-0.5)*24, y=Math.random()*10-1, z=-Math.random()*22-1;
-    star.setAttribute('position',`${x} ${y} ${z}`);
-    star.setAttribute('radius',Math.random()*0.018+0.008);
-    star.setAttribute('material','color:#8bdfff;emissive:#4c9dff;emissiveIntensity:1.2');
-    stars.appendChild(star);
+  for(let i=0;i<240;i++){
+    const s=document.createElement('a-sphere');
+    s.setAttribute('position',`${(Math.random()-.5)*30} ${Math.random()*12-1} ${-Math.random()*27-1}`);
+    s.setAttribute('radius',Math.random()*.018+.007);
+    s.setAttribute('material','color:#8bdfff;emissive:#4c9dff;emissiveIntensity:1.3');
+    stars.appendChild(s);
   }
 
-  // Тексты для всех интерактивных экспонатов.
-  const information = {
-    cell: {
-      title:'1. КЛЕТКА',
-      body:'Клетка — основная структурная и функциональная единица живых организмов. Внутри клетки находятся различные структуры, которые выполняют важные задачи. В большинстве клеток организма человека ДНК находится в ядре.'
-    },
-    nucleus: {
-      title:'2. ЯДРО КЛЕТКИ',
-      body:'Ядро — структура клетки, в которой хранится основная часть наследственной информации. Оно окружено ядерной оболочкой. Внутри ядра находятся хромосомы, состоящие из ДНК и белков.'
-    },
-    chromosome: {
-      title:'3. ХРОМОСОМА',
-      body:'Хромосома — упакованная форма ДНК, связанной с белками. Такая упаковка помогает разместить длинные молекулы ДНК внутри ядра. У человека обычно 46 хромосом в большинстве клеток тела.'
-    },
-    dna: {
-      title:'4. МОЛЕКУЛА ДНК',
-      body:'ДНК — молекула, которая хранит наследственную информацию. Её структура напоминает закрученную лестницу — двойную спираль. Две цепи соединены парами азотистых оснований.'
-    },
-    gene: {
-      title:'5. ГЕН',
-      body:'Ген — участок молекулы ДНК, содержащий определённую наследственную информацию. Многие гены содержат инструкции для создания белков. Разные гены связаны с разными признаками и процессами организма.'
-    },
-    bases: {
-      title:'6. АЗОТИСТЫЕ ОСНОВАНИЯ',
-      body:'В ДНК есть четыре азотистых основания: аденин (A), тимин (T), гуанин (G) и цитозин (C). Аденин соединяется с тимином, а гуанин — с цитозином. Последовательность оснований хранит генетический код.'
-    },
-    function: {
-      title:'7. ФУНКЦИИ ДНК',
-      body:'ДНК хранит и передаёт наследственную информацию от клетки к клетке и от родителей потомству. Информация в ДНК помогает клеткам производить РНК и белки, которые необходимы для работы организма.'
-    }
+  // Энциклопедия экспонатов.
+  const info={
+    cell:{title:'01 · КЛЕТКА',body:'Клетка — основная структурная и функциональная единица живых организмов. Внутри неё находятся структуры, выполняющие разные задачи. В большинстве клеток человека основная часть ДНК хранится в ядре.'},
+    nucleus:{title:'02 · ЯДРО КЛЕТКИ',body:'Ядро — структура клетки, в которой хранится основная часть наследственной информации. Оно окружено ядерной оболочкой. Внутри ядра находятся хромосомы, состоящие из ДНК и белков.'},
+    chromosome:{title:'03 · ХРОМОСОМА',body:'Хромосома — упакованная форма ДНК, связанной с белками. Такая упаковка помогает разместить длинную молекулу ДНК внутри ядра. У человека обычно 46 хромосом в большинстве клеток тела.'},
+    dna:{title:'04 · ДВОЙНАЯ СПИРАЛЬ',body:'ДНК — молекула, хранящая наследственную информацию. Её форма напоминает закрученную лестницу. Две длинные цепи образуют двойную спираль, а ступеньки этой лестницы состоят из пар оснований.'},
+    gene:{title:'05 · ГЕНЫ',body:'Ген — участок ДНК, содержащий определённую наследственную информацию. Многие гены содержат инструкции для создания белков. Разные гены участвуют в работе клеток и развитии организма.'},
+    bases:{title:'06 · АЗОТИСТЫЕ ОСНОВАНИЯ',body:'В ДНК есть четыре основания: аденин (A), тимин (T), гуанин (G) и цитозин (C). Аденин соединяется с тимином, а гуанин — с цитозином. Порядок оснований хранит генетический код.'},
+    function:{title:'07 · ЗАЧЕМ НУЖНА ДНК?',body:'ДНК хранит и передаёт наследственную информацию от клетки к клетке и от родителей потомству. Информация ДНК используется клеткой при создании РНК и белков, необходимых для её работы.'}
   };
 
   const panel=document.querySelector('#info-panel');
   const panelTitle=document.querySelector('#panel-title');
   const panelBody=document.querySelector('#panel-body');
+  const discovered=new Set();
+  let samples=0;
+  const totalObjects=Object.keys(info).length;
+  const toast=document.querySelector('#toast');
 
-  function showInfo(key) {
-    const item=information[key];
-    if(!item) return;
+  function notify(message){
+    toast.textContent=message;toast.classList.add('show');
+    clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),2300);
+  }
+  function updateHud(){
+    const count=discovered.size;
+    document.querySelector('#stats').textContent=`Объекты: ${count}/${totalObjects} · Образцы: ${samples}/5`;
+    const percent=Math.round(((count/totalObjects)+(samples/5))*50);
+    document.querySelector('#bar').style.width=percent+'%';
+    if(count===totalObjects && samples===5){
+      document.querySelector('#mission').textContent='Миссия выполнена! Ты раскрыл тайну ДНК.';
+      notify('🏆 МИССИЯ ВЫПОЛНЕНА! Ты — настоящий исследователь!');
+    }else if(count===totalObjects){
+      document.querySelector('#mission').textContent='Все объекты изучены! Найди оставшиеся образцы.';
+    }else if(samples===5){
+      document.querySelector('#mission').textContent='Все образцы собраны! Изучи оставшиеся объекты.';
+    }else{
+      document.querySelector('#mission').textContent='Миссия: изучи 7 объектов и собери 5 образцов';
+    }
+  }
+  function showInfo(key){
+    const item=info[key];if(!item)return;
     panelTitle.setAttribute('value',item.title);
     panelBody.setAttribute('value',item.body);
     panel.setAttribute('visible',true);
+    if(!discovered.has(key)){
+      discovered.add(key);updateHud();
+      notify('Объект добавлен в журнал исследователя');
+    }
   }
 
-  // Любой объект с data-info открывает своё информационное окно.
-  document.querySelectorAll('[data-info]').forEach(object => {
-    object.addEventListener('click', () => showInfo(object.getAttribute('data-info')));
+  document.querySelectorAll('[data-info]').forEach(el=>{
+    el.addEventListener('click',()=>showInfo(el.getAttribute('data-info')));
+  });
+  document.querySelector('#panel-close').addEventListener('click',()=>panel.setAttribute('visible',false));
+
+  // Сбор энергетических образцов.
+  document.querySelectorAll('.sample').forEach(el=>{
+    el.addEventListener('click',()=>{
+      if(el.getAttribute('data-collected')==='true')return;
+      el.setAttribute('data-collected','true');
+      el.setAttribute('visible',false);
+      samples++;
+      updateHud();
+      notify(`Энергетический образец получен! ${samples}/5`);
+    });
   });
 
-  document.querySelector('#panel-close').addEventListener('click', () => {
-    panel.setAttribute('visible',false);
-  });
-
-  document.querySelector('#start').addEventListener('click', () => {
+  document.querySelector('#start').addEventListener('click',()=>{
     document.querySelector('#intro').style.display='none';
+    notify('Экспедиция началась. Исследуй лабораторию!');
   });
+  updateHud();
 </script>
+</a-scene>
 </body>
 </html>
