@@ -1,332 +1,573 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DNA QUEST — VR научное приключение</title>
-<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-<style>
-  *{box-sizing:border-box}
-  html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#030817}
-  #intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:22px;
-    color:#f2f8ff;text-align:center;background:radial-gradient(ellipse at 50% 40%,#173b69 0%,#08152e 48%,#020611 100%)}
-  .intro-card{width:min(720px,100%);padding:clamp(22px,5vw,42px);border:1px solid #4adcf477;border-radius:26px;
-    background:linear-gradient(145deg,#0c2345eF,#071126f2);box-shadow:0 0 65px #1bbddc22}
-  .eyebrow{color:#6deaff;letter-spacing:4px;font-size:12px;font-weight:bold}
-  #intro h1{font-size:clamp(34px,7vw,64px);line-height:1.02;margin:14px 0;color:#fff;text-shadow:0 0 25px #35dfff88}
-  #intro h1 span{color:#61eaff}
-  #intro p{color:#c8d9ef;line-height:1.65}
-  #start{border:0;border-radius:30px;padding:15px 34px;margin-top:12px;background:linear-gradient(90deg,#16c9df,#657dff);
-    color:white;font-size:17px;font-weight:bold;cursor:pointer;box-shadow:0 8px 30px #16c9df44}
-  #start:hover{filter:brightness(1.15);transform:translateY(-1px)}
-  #hud{position:fixed;z-index:5;top:14px;left:14px;width:min(310px,calc(100vw - 28px));padding:13px 15px;
-    color:#eefaff;background:#06152bdc;border:1px solid #53dff455;border-radius:15px;backdrop-filter:blur(8px);pointer-events:none}
-  #hud .hud-title{font-size:11px;letter-spacing:2px;color:#62eaff;font-weight:bold}
-  #mission{font-size:14px;font-weight:bold;margin:7px 0}
-  #progress{height:7px;border-radius:10px;background:#203451;overflow:hidden}
-  #bar{height:100%;width:0%;background:linear-gradient(90deg,#1cd7df,#a47cff);transition:width .3s}
-  #stats{font-size:12px;color:#bcd1e8;margin-top:7px}
-  #hint{position:fixed;z-index:5;right:14px;bottom:14px;max-width:290px;padding:11px 14px;border:1px solid #53dff455;
-    border-radius:13px;background:#06152bdc;color:#e4f8ff;font-size:12px;line-height:1.5;pointer-events:none}
-  #hint b{color:#62eaff}
-  #toast{position:fixed;z-index:15;top:90px;left:50%;transform:translateX(-50%);padding:11px 18px;border-radius:30px;
-    color:#fff;background:#102b4eee;border:1px solid #62eaff88;box-shadow:0 0 28px #26dfff33;
-    opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;font-size:14px;max-width:90vw}
-  #toast.show{opacity:1}
-  @media(max-width:600px){#hint{right:10px;bottom:10px;max-width:210px;font-size:11px}#hud{top:10px;left:10px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VR-игра — Тайны ДНК</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <style>
+    html, body { margin:0; width:100%; height:100%; overflow:hidden; font-family:Arial,sans-serif; }
+    #intro {
+      position:fixed; z-index:10; inset:0; display:flex; overflow:auto;
+      padding:24px; box-sizing:border-box; color:#effaff; text-align:center;
+      background:radial-gradient(circle at center,rgba(18,54,91,.97),rgba(3,9,25,.99));
+    }
+    #intro .content { max-width:680px; margin:auto; }
+    #intro h1 { color:#62eaff; font-size:clamp(28px,5vw,48px); margin:0 0 14px; }
+    #intro p, #intro li { line-height:1.6; color:#d3e7f5; }
+    #intro ol { display:inline-block; text-align:left; margin:0 0 8px; }
+    #start {
+      border:0; border-radius:30px; padding:14px 34px; margin-top:12px;
+      background:linear-gradient(90deg,#16c9df,#657dff); color:white;
+      font-size:17px; font-weight:bold; cursor:pointer;
+    }
+  </style>
 </head>
 <body>
 
 <div id="intro">
-  <div class="intro-card">
-    <div class="eyebrow">VIRTUAL SCIENCE ADVENTURE</div>
-    <h1>DNA <span>QUEST</span></h1>
-    <p><b>Миссия: раскрыть тайну жизни.</b><br>Ты — исследователь внутри виртуальной лаборатории. Пройди маршрут от клетки до генетического кода, изучи объекты и собери энергетические образцы ДНК.</p>
-    <p>🖱 Мышь — осмотр · WASD — движение · Клик по объектам — взаимодействие<br>🥽 Нажми кнопку VR внизу экрана, чтобы войти в режим очков.</p>
-    <button id="start">НАЧАТЬ МИССИЮ</button>
+  <div class="content">
+    <h1>ТАЙНЫ ДНК</h1>
+    <p>Образовательная VR-игра. Пройдите пять миссий и получите звание генетика.</p>
+    <ol>
+      <li><b>Разведка</b> — изучите 7 экспонатов лаборатории</li>
+      <li><b>Конструктор</b> — достройте вторую цепь ДНК</li>
+      <li><b>Охота за мутацией</b> — найдите неверную пару</li>
+      <li><b>Транскрипция</b> — соберите молекулу РНК</li>
+      <li><b>Экзамен</b> — ответьте на 8 вопросов</li>
+    </ol>
+    <p>Выбирайте объекты мышью, пальцем или лучом VR-контроллера.<br>Осмотр — перетаскивание, движение — WASD.</p>
+    <button id="start">Играть</button>
   </div>
 </div>
 
-<div id="hud">
-  <div class="hud-title">DNA QUEST · ЖУРНАЛ ИССЛЕДОВАТЕЛЯ</div>
-  <div id="mission">Миссия: изучить объекты лаборатории</div>
-  <div id="progress"><div id="bar"></div></div>
-  <div id="stats">Объекты: 0/7 · Образцы: 0/5</div>
-</div>
-<div id="toast"></div>
-<div id="hint"><b>УПРАВЛЕНИЕ</b><br>Нажми на светящийся объект, чтобы изучить его.<br>Собирай голубые энергетические сферы.<br>WASD — движение · мышь — обзор</div>
+<a-scene background="color:#030817" cursor="rayOrigin: mouse"
+  raycaster="objects: .clickable; far: 30"
+  webxr="optionalFeatures: local-floor">
 
-<a-scene background="color:#020713" renderer="colorManagement:true; physicallyCorrectLights:true"
-  webxr="optionalFeatures: local-floor" vr-mode-ui="enabled:true">
-
-  <a-assets>
-    <a-mixin id="glow" material="emissive:#42dfff;emissiveIntensity:1.2;metalness:.25;roughness:.2"></a-mixin>
-  </a-assets>
-
-  <!-- Атмосфера и освещение -->
-  <a-sky color="#020713"></a-sky>
-  <a-entity light="type:ambient;color:#9bb9ff;intensity:.72"></a-entity>
-  <a-entity light="type:point;color:#25cfff;intensity:2.5;distance:30" position="0 5 -7"></a-entity>
-  <a-entity light="type:point;color:#9165ff;intensity:2;distance:22" position="-6 2 -8"></a-entity>
-  <a-entity light="type:point;color:#ff5eaa;intensity:1.6;distance:22" position="6 3 -8"></a-entity>
+  <a-entity light="type:ambient;color:#9bb9ff;intensity:1.6"></a-entity>
+  <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="2 5 3"></a-entity>
   <a-entity id="stars"></a-entity>
 
-  <!-- Пол, кольца и дорожка -->
-  <a-cylinder position="0 -.18 -8" radius="15" height=".28"
-    material="color:#09172d;metalness:.55;roughness:.38"></a-cylinder>
-  <a-torus position="0 -.025 -8" rotation="-90 0 0" radius="11.5" radius-tubular=".035"
-    material="color:#1bbddc;emissive:#087a9c;emissiveIntensity:1.4"></a-torus>
-  <a-torus position="0 -.015 -8" rotation="-90 0 0" radius="8.5" radius-tubular=".022"
-    material="color:#795cff;emissive:#3920a5;emissiveIntensity:1.2"></a-torus>
-  <a-plane position="0 -.025 -8" rotation="-90 0 0" width="3.2" height="18"
-    material="color:#12365b;opacity:.42;transparent:true"></a-plane>
+  <a-cylinder position="0 -0.16 -7" radius="13" height="0.25"
+    material="color:#101d3a;metalness:0.2;roughness:0.7"></a-cylinder>
+  <a-torus position="0 -0.025 -7" rotation="-90 0 0" radius="9.8" radius-tubular="0.025"
+    material="color:#1bbddc;emissive:#087a9c;emissiveIntensity:1.2"></a-torus>
+  <a-torus position="0 -0.02 -7" rotation="-90 0 0" radius="7.6" radius-tubular="0.018"
+    material="color:#795cff;emissive:#3920a5;emissiveIntensity:1"></a-torus>
 
-  <a-text value="DNA QUEST" position="0 4.6 -8" align="center" color="#69eaff" width="9" letter-spacing="4"></a-text>
-  <a-text value="THE SECRET OF LIFE · НАУЧНАЯ ЭКСПЕДИЦИЯ" position="0 4.15 -8"
-    align="center" color="#d9eaff" width="5.8"></a-text>
+  <a-entity id="dna-model" position="0 2.6 -7"
+    animation="property:rotation;to:0 360 0;dur:30000;easing:linear;loop:true"></a-entity>
 
-  <!-- Портал входа -->
-  <a-torus position="0 1.8 -2.3" radius="1.35" radius-tubular=".075"
-    material="color:#38dcff;emissive:#16a9db;emissiveIntensity:1.8"
-    animation="property:rotation;to:0 0 360;dur:18000;loop:true"></a-torus>
-  <a-torus position="0 1.8 -2.3" radius="1.12" radius-tubular=".025"
-    material="color:#a27bff;emissive:#7048df;emissiveIntensity:1.6"
-    animation="property:rotation;to:0 0 -360;dur:12000;loop:true"></a-torus>
-  <a-text value="ВХОД В МИКРОМИР" position="0 .05 -2.3" align="center" color="#8ceeff" width="3"></a-text>
+  <a-entity id="exhibits"></a-entity>
+  <a-entity id="ui"></a-entity>
 
-  <!-- Центральная молекула ДНК -->
-  <a-entity id="dna-model" position="0 .35 -8"
-    animation="property:rotation;to:0 360 0;dur:90000;loop:true"></a-entity>
-
-  <!-- Интерактивные экспонаты -->
-  <a-entity id="exhibits">
-    <a-entity position="-5.2 1.55 -7">
-      <a-sphere radius="1.02" material="color:#42bde8;opacity:.2;transparent:true;side:double"
-        class="clickable" data-info="cell"></a-sphere>
-      <a-torus radius="1.02" radius-tubular=".045" material="color:#54dfff;emissive:#168db8;emissiveIntensity:1.3"></a-torus>
-      <a-sphere radius=".38" position=".12 .03 0" material="color:#a77aff;emissive:#5730a4;emissiveIntensity:.8"
-        class="clickable" data-info="nucleus"></a-sphere>
-      <a-text value="КЛЕТКА / ЯДРО" position="0 -1.35 0" align="center" color="#8deeff" width="3.2"></a-text>
-    </a-entity>
-
-    <a-entity position="5.2 1.55 -7">
-      <a-entity class="clickable" data-info="chromosome">
-        <a-cylinder position="-.28 .34 0" rotation="0 0 -35" radius=".13" height="1.55"
-          material="color:#ff6eaa;emissive:#a51d56;emissiveIntensity:.8"></a-cylinder>
-        <a-cylinder position=".28 .34 0" rotation="0 0 35" radius=".13" height="1.55"
-          material="color:#a77aff;emissive:#5932a5;emissiveIntensity:.8"></a-cylinder>
-        <a-cylinder position="-.28 -.34 0" rotation="0 0 35" radius=".13" height="1.55"
-          material="color:#ff6eaa;emissive:#a51d56;emissiveIntensity:.8"></a-cylinder>
-        <a-cylinder position=".28 -.34 0" rotation="0 0 -35" radius=".13" height="1.55"
-          material="color:#a77aff;emissive:#5932a5;emissiveIntensity:.8"></a-cylinder>
-        <a-sphere radius=".19" color="#f5c7ff"></a-sphere>
-      </a-entity>
-      <a-text value="ХРОМОСОМА" position="0 -1.35 0" align="center" color="#d2b8ff" width="3"></a-text>
-    </a-entity>
-  </a-entity>
-
-  <!-- Точки изучения: при нажатии открывают карточки -->
-  <a-entity class="clickable info-point" data-info="dna" position="-3.1 2.8 -5">
-    <a-sphere radius=".24" material="color:#62eaff;emissive:#16b9df;emissiveIntensity:1.7"
-      animation="property:scale;to:1.3 1.3 1.3;direction:alternate;dur:1000;loop:true"></a-sphere>
-    <a-text value="ДВОЙНАЯ СПИРАЛЬ" position="0 .5 0" align="center" color="#7deeff" width="3.2"></a-text>
-  </a-entity>
-  <a-entity class="clickable info-point" data-info="gene" position="3.1 2.8 -5">
-    <a-sphere radius=".24" material="color:#76f0ad;emissive:#168b55;emissiveIntensity:1.7"
-      animation="property:scale;to:1.3 1.3 1.3;direction:alternate;dur:1150;loop:true"></a-sphere>
-    <a-text value="ГЕНЫ" position="0 .5 0" align="center" color="#9dffca" width="2"></a-text>
-  </a-entity>
-  <a-entity class="clickable info-point" data-info="bases" position="-3.2 .65 -3.4">
-    <a-sphere radius=".24" material="color:#ff77ac;emissive:#d92e76;emissiveIntensity:1.7"
-      animation="property:scale;to:1.3 1.3 1.3;direction:alternate;dur:1300;loop:true"></a-sphere>
-    <a-text value="АЗОТИСТЫЕ ОСНОВАНИЯ" position="0 .5 0" align="center" color="#ff9bc0" width="3.6"></a-text>
-  </a-entity>
-  <a-entity class="clickable info-point" data-info="function" position="3.2 .65 -3.4">
-    <a-sphere radius=".24" material="color:#b58aff;emissive:#7442d4;emissiveIntensity:1.7"
-      animation="property:scale;to:1.3 1.3 1.3;direction:alternate;dur:1450;loop:true"></a-sphere>
-    <a-text value="ФУНКЦИИ ДНК" position="0 .5 0" align="center" color="#c9adff" width="3"></a-text>
-  </a-entity>
-
-  <!-- Пять собираемых энергетических образцов -->
-  <a-entity id="collectibles">
-    <a-entity class="clickable sample" data-sample="1" position="-4 1 -10">
-      <a-octahedron radius=".28" material="color:#52eaff;emissive:#14bde8;emissiveIntensity:1.8"
-        animation="property:rotation;to:360 360 0;dur:4500;loop:true"></a-octahedron>
-      <a-point-light color="#28dfff" intensity="1.2" distance="2"></a-point-light>
-    </a-entity>
-    <a-entity class="clickable sample" data-sample="2" position="4 1.2 -10">
-      <a-octahedron radius=".28" material="color:#52eaff;emissive:#14bde8;emissiveIntensity:1.8"
-        animation="property:rotation;to:360 360 0;dur:4200;loop:true"></a-octahedron>
-      <a-point-light color="#28dfff" intensity="1.2" distance="2"></a-point-light>
-    </a-entity>
-    <a-entity class="clickable sample" data-sample="3" position="-5 2.6 -4">
-      <a-octahedron radius=".28" material="color:#52eaff;emissive:#14bde8;emissiveIntensity:1.8"
-        animation="property:rotation;to:360 360 0;dur:3900;loop:true"></a-octahedron>
-      <a-point-light color="#28dfff" intensity="1.2" distance="2"></a-point-light>
-    </a-entity>
-    <a-entity class="clickable sample" data-sample="4" position="5 2.6 -4">
-      <a-octahedron radius=".28" material="color:#52eaff;emissive:#14bde8;emissiveIntensity:1.8"
-        animation="property:rotation;to:360 360 0;dur:4300;loop:true"></a-octahedron>
-      <a-point-light color="#28dfff" intensity="1.2" distance="2"></a-point-light>
-    </a-entity>
-    <a-entity class="clickable sample" data-sample="5" position="0 3.4 -11">
-      <a-octahedron radius=".32" material="color:#b58aff;emissive:#7442d4;emissiveIntensity:2"
-        animation="property:rotation;to:0 360 360;dur:3500;loop:true"></a-octahedron>
-      <a-point-light color="#a77aff" intensity="1.5" distance="2"></a-point-light>
-    </a-entity>
-  </a-entity>
-
-  <!-- Информационная панель, всегда обращена к посетителю -->
-  <a-entity id="info-panel" position="0 2.0 -3.15" visible="false">
-    <a-plane width="4.9" height="2.15" material="color:#07172d;opacity:.97;transparent:true;side:double"></a-plane>
-    <a-text id="panel-title" value="" position="0 .76 .03" align="center" color="#62eaff" width="4.4"></a-text>
-    <a-text id="panel-body" value="" position="-2.17 .35 .03" align="left" anchor="left" baseline="top"
-      color="#f0f7ff" width="4.35" wrap-count="55" line-height="54"></a-text>
-    <a-entity id="panel-close" class="clickable" position="2.25 .92 .06">
-      <a-circle radius=".14" color="#ff648f"></a-circle>
-      <a-text value="X" align="center" position="0 0 .02" color="white" width=".7"></a-text>
-    </a-entity>
-  </a-entity>
-
-  <!-- Подсказка о сборе образцов в мире -->
-  <a-text value="СОБЕРИ 5 ЭНЕРГЕТИЧЕСКИХ ОБРАЗЦОВ" position="0 .35 -12.5"
-    align="center" color="#78eaff" width="4.8"></a-text>
-
-  <!-- Камера и VR-контроллеры -->
   <a-entity id="rig" position="0 0 1.5">
-    <a-camera position="0 1.6 0" look-controls wasd-controls="acceleration:18">
-      <a-cursor color="#ffffff" fuse="false" raycaster="objects:.clickable;far:20"
-        material="shader:flat;opacity:.95"></a-cursor>
-    </a-camera>
+    <a-camera position="0 1.6 0" look-controls wasd-controls="acceleration:18"></a-camera>
   </a-entity>
-  <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:20" line="color:#62eaff"></a-entity>
-  <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:20" line="color:#62eaff"></a-entity>
+  <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:30" line="color:#62eaff"></a-entity>
+  <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:30" line="color:#62eaff"></a-entity>
 </a-scene>
 
 <script>
-  // Создание двойной спирали из двух цепей и пар оснований.
-  const dna=document.querySelector('#dna-model');
-  const colors={A:'#28d9ff',T:'#ff6d9e',G:'#b58aff',C:'#76f0ad'};
-  const pairs=[['A','T'],['G','C'],['T','A'],['C','G']];
-  const steps=64,turns=5,radius=1.12,height=6.2;
+/* ---------- Русский текст ----------
+   Стандартный шрифт a-text не содержит кириллицу,
+   поэтому надписи рисуются на canvas и накладываются на плоскость. */
+AFRAME.registerComponent('label', {
+  schema: {
+    value:{type:'string'}, width:{default:2}, height:{default:0.4}, size:{default:0.16},
+    color:{default:'#ffffff'}, bg:{default:''}, border:{default:''}, align:{default:'center'}
+  },
+  update() {
+    const d = this.data, k = 220;                      // пикселей на единицу сцены
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(d.width*k);
+    canvas.height = Math.round(d.height*k);
+    const g = canvas.getContext('2d'), pad = 0.06*k;
 
-  function atom(x,y,z,color,r=.13){
-    const el=document.createElement('a-sphere');
-    el.setAttribute('position',`${x} ${y} ${z}`);el.setAttribute('radius',r);
-    el.setAttribute('material',`color:${color};emissive:${color};emissiveIntensity:.65;metalness:.25;roughness:.2`);
-    dna.appendChild(el);
-  }
-  function bond(p1,p2,color,thick=.04){
-    const a=new THREE.Vector3(...p1),b=new THREE.Vector3(...p2),d=new THREE.Vector3().subVectors(b,a);
-    const el=document.createElement('a-cylinder');
-    el.setAttribute('position',a.clone().add(b).multiplyScalar(.5));
-    el.setAttribute('height',d.length());el.setAttribute('radius',thick);
-    el.setAttribute('material',`color:${color};emissive:${color};emissiveIntensity:.5`);
-    el.object3D.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
-    dna.appendChild(el);
-  }
-  for(let i=0;i<=steps;i++){
-    const t=i/steps,ang=t*Math.PI*2*turns,y=t*height-height/2;
-    const x1=Math.cos(ang)*radius,z1=Math.sin(ang)*radius;
-    const x2=Math.cos(ang+Math.PI)*radius,z2=Math.sin(ang+Math.PI)*radius;
-    atom(x1,y,z1,'#28d9ff',.105);atom(x2,y,z2,'#ff6d9e',.105);
-    if(i<steps){
-      const nt=(i+1)/steps,na=nt*Math.PI*2*turns,ny=nt*height-height/2;
-      bond([x1,y,z1],[Math.cos(na)*radius,ny,Math.sin(na)*radius],'#28d9ff',.045);
-      bond([x2,y,z2],[Math.cos(na+Math.PI)*radius,ny,Math.sin(na+Math.PI)*radius],'#ff6d9e',.045);
+    if (d.bg || d.border) {
+      g.beginPath();
+      const r = Math.min(24, canvas.height/3);
+      g.roundRect ? g.roundRect(3,3,canvas.width-6,canvas.height-6,r)
+                  : g.rect(3,3,canvas.width-6,canvas.height-6);
+      if (d.bg) { g.fillStyle = d.bg; g.fill(); }
+      if (d.border) { g.strokeStyle = d.border; g.lineWidth = 5; g.stroke(); }
     }
-    if(i%3===0){
-      const pair=pairs[Math.floor(i/3)%4],p1=[x1*.88,y,z1*.88],p2=[x2*.88,y,z2*.88];
-      const mid=[(p1[0]+p2[0])/2,y,(p1[2]+p2[2])/2];
-      bond(p1,mid,colors[pair[0]],.055);bond(mid,p2,colors[pair[1]],.055);
-      atom(mid[0],mid[1],mid[2],colors[pair[0]],.08);
+
+    // Перенос строк; если текст не помещается, шрифт уменьшается.
+    let px = d.size*k, lines;
+    for (;;) {
+      g.font = `bold ${px}px Arial, sans-serif`;
+      lines = [];
+      let fits = true;
+      for (const part of d.value.split('\n')) {
+        let line = '';
+        for (const word of part.split(' ')) {
+          const test = line ? line+' '+word : word;
+          if (g.measureText(test).width > canvas.width-2*pad && line) { lines.push(line); line = word; }
+          else line = test;
+          if (g.measureText(line).width > canvas.width-2*pad) fits = false;
+        }
+        lines.push(line);
+      }
+      if ((fits && lines.length*px*1.3 <= canvas.height) || px <= 12) break;
+      px -= 2;
     }
-  }
+    g.fillStyle = d.color;
+    g.textBaseline = 'middle';
+    g.textAlign = d.align;
+    const x = d.align === 'left' ? pad : canvas.width/2;
+    const top = canvas.height/2 - (lines.length-1)*px*0.65;
+    lines.forEach((line,i) => g.fillText(line, x, top+i*px*1.3));
 
-  // Декоративные частицы.
-  const stars=document.querySelector('#stars');
-  for(let i=0;i<240;i++){
-    const s=document.createElement('a-sphere');
-    s.setAttribute('position',`${(Math.random()-.5)*30} ${Math.random()*12-1} ${-Math.random()*27-1}`);
-    s.setAttribute('radius',Math.random()*.018+.007);
-    s.setAttribute('material','color:#8bdfff;emissive:#4c9dff;emissiveIntensity:1.3');
-    stars.appendChild(s);
-  }
+    this.dispose();
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    this.el.setObject3D('mesh', new THREE.Mesh(
+      new THREE.PlaneGeometry(d.width,d.height),
+      new THREE.MeshBasicMaterial({map:texture, transparent:true, toneMapped:false})
+    ));
+  },
+  dispose() {
+    const mesh = this.el.getObject3D('mesh');
+    if (!mesh) return;
+    mesh.material.map.dispose(); mesh.material.dispose(); mesh.geometry.dispose();
+    this.el.removeObject3D('mesh');
+  },
+  remove() { this.dispose(); }
+});
 
-  // Энциклопедия экспонатов.
-  const info={
-    cell:{title:'01 · КЛЕТКА',body:'Клетка — основная структурная и функциональная единица живых организмов. Внутри неё находятся структуры, выполняющие разные задачи. В большинстве клеток человека основная часть ДНК хранится в ядре.'},
-    nucleus:{title:'02 · ЯДРО КЛЕТКИ',body:'Ядро — структура клетки, в которой хранится основная часть наследственной информации. Оно окружено ядерной оболочкой. Внутри ядра находятся хромосомы, состоящие из ДНК и белков.'},
-    chromosome:{title:'03 · ХРОМОСОМА',body:'Хромосома — упакованная форма ДНК, связанной с белками. Такая упаковка помогает разместить длинную молекулу ДНК внутри ядра. У человека обычно 46 хромосом в большинстве клеток тела.'},
-    dna:{title:'04 · ДВОЙНАЯ СПИРАЛЬ',body:'ДНК — молекула, хранящая наследственную информацию. Её форма напоминает закрученную лестницу. Две длинные цепи образуют двойную спираль, а ступеньки этой лестницы состоят из пар оснований.'},
-    gene:{title:'05 · ГЕНЫ',body:'Ген — участок ДНК, содержащий определённую наследственную информацию. Многие гены содержат инструкции для создания белков. Разные гены участвуют в работе клеток и развитии организма.'},
-    bases:{title:'06 · АЗОТИСТЫЕ ОСНОВАНИЯ',body:'В ДНК есть четыре основания: аденин (A), тимин (T), гуанин (G) и цитозин (C). Аденин соединяется с тимином, а гуанин — с цитозином. Порядок оснований хранит генетический код.'},
-    function:{title:'07 · ЗАЧЕМ НУЖНА ДНК?',body:'ДНК хранит и передаёт наследственную информацию от клетки к клетке и от родителей потомству. Информация ДНК используется клеткой при создании РНК и белков, необходимых для её работы.'}
-  };
+/* ---------- Данные ---------- */
+const COLORS = { A:'#28d9ff', T:'#ff6d9e', G:'#b58aff', C:'#76f0ad', U:'#ffc857' };
+const NAMES  = { A:'аденин', T:'тимин', G:'гуанин', C:'цитозин', U:'урацил' };
+const DNA_PAIR = { A:'T', T:'A', G:'C', C:'G' };
+const RNA_PAIR = { A:'U', T:'A', G:'C', C:'G' };   // основание ДНК → основание РНК
 
-  const panel=document.querySelector('#info-panel');
-  const panelTitle=document.querySelector('#panel-title');
-  const panelBody=document.querySelector('#panel-body');
-  const discovered=new Set();
-  let samples=0;
-  const totalObjects=Object.keys(info).length;
-  const toast=document.querySelector('#toast');
+const INFO = {
+  cell:{title:'КЛЕТКА', text:'Клетка — основная структурная и функциональная единица живых организмов. У человека ДНК находится в ядре, а небольшая её часть — в митохондриях. В зрелых эритроцитах ядра нет.'},
+  nucleus:{title:'ЯДРО КЛЕТКИ', text:'В ядре хранится основная часть наследственной информации. Оно окружено двойной ядерной оболочкой. Внутри находятся хромосомы из ДНК и белков.'},
+  chromosome:{title:'ХРОМОСОМА', text:'Хромосома — ДНК, плотно упакованная с белками (гистонами). В большинстве клеток тела человека 46 хромосом (23 пары), а в половых клетках — 23.'},
+  dna:{title:'ДВОЙНАЯ СПИРАЛЬ', text:'ДНК состоит из двух цепей нуклеотидов. Нуклеотид = фосфат + сахар дезоксирибоза + азотистое основание. Цепи направлены навстречу друг другу. На один виток приходится около 10 пар.'},
+  gene:{title:'ГЕН', text:'Ген — участок ДНК с инструкцией для создания белка или РНК. У человека около 20 000 генов, кодирующих белки.'},
+  bases:{title:'АЗОТИСТЫЕ ОСНОВАНИЯ', text:'Принцип комплементарности: аденин (A) соединяется с тимином (T) двумя водородными связями, гуанин (G) с цитозином (C) — тремя.'},
+  function:{title:'ФУНКЦИИ ДНК', text:'ДНК хранит и передаёт наследственную информацию. Транскрипция: по ДНК строится РНК. Трансляция: по РНК собирается белок. Три основания (триплет) кодируют одну аминокислоту.'}
+};
 
-  function notify(message){
-    toast.textContent=message;toast.classList.add('show');
-    clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),2300);
-  }
-  function updateHud(){
-    const count=discovered.size;
-    document.querySelector('#stats').textContent=`Объекты: ${count}/${totalObjects} · Образцы: ${samples}/5`;
-    const percent=Math.round(((count/totalObjects)+(samples/5))*50);
-    document.querySelector('#bar').style.width=percent+'%';
-    if(count===totalObjects && samples===5){
-      document.querySelector('#mission').textContent='Миссия выполнена! Ты раскрыл тайну ДНК.';
-      notify('🏆 МИССИЯ ВЫПОЛНЕНА! Ты — настоящий исследователь!');
-    }else if(count===totalObjects){
-      document.querySelector('#mission').textContent='Все объекты изучены! Найди оставшиеся образцы.';
-    }else if(samples===5){
-      document.querySelector('#mission').textContent='Все образцы собраны! Изучи оставшиеся объекты.';
-    }else{
-      document.querySelector('#mission').textContent='Миссия: изучи 7 объектов и собери 5 образцов';
-    }
-  }
-  function showInfo(key){
-    const item=info[key];if(!item)return;
-    panelTitle.setAttribute('value',item.title);
-    panelBody.setAttribute('value',item.body);
-    panel.setAttribute('visible',true);
-    if(!discovered.has(key)){
-      discovered.add(key);updateHud();
-      notify('Объект добавлен в журнал исследователя');
-    }
-  }
+const QUIZ = [
+  ['Что входит в состав нуклеотида ДНК?', ['Фосфат, дезоксирибоза, основание','Аминокислота, рибоза, основание','Фосфат, глюкоза, белок'], 'Нуклеотид ДНК: фосфат + дезоксирибоза + азотистое основание.', 'строение нуклеотида'],
+  ['Сколько водородных связей в паре G–C?', ['Три','Две','Одна'], 'В паре G–C три связи, в паре A–T две.', 'водородные связи'],
+  ['Сколько хромосом в обычной клетке тела человека?', ['46','23','92'], '46 хромосом, то есть 23 пары.', 'хромосомы человека'],
+  ['В ДНК 30% аденина. Сколько в ней гуанина?', ['20%','30%','70%'], 'A = T = 30%. На G и C остаётся 40%, значит G = 20%.', 'правило Чаргаффа'],
+  ['Какое основание есть в РНК вместо тимина?', ['Урацил','Гуанин','Аденин'], 'В РНК тимин заменён урацилом (U).', 'состав РНК'],
+  ['Что такое репликация?', ['Удвоение ДНК','Синтез белка','Синтез РНК по ДНК'], 'Репликация — удвоение ДНК перед делением клетки.', 'репликация'],
+  ['Из чего состоит каждая новая молекула ДНК после репликации?', ['Из старой и новой цепи','Из двух новых цепей','Из двух старых цепей'], 'Репликация полуконсервативна: одна цепь старая, одна новая.', 'репликация'],
+  ['Сколько оснований кодируют одну аминокислоту?', ['Три','Одно','Четыре'], 'Генетический код триплетный.', 'генетический код']
+];
 
-  document.querySelectorAll('[data-info]').forEach(el=>{
-    el.addEventListener('click',()=>showInfo(el.getAttribute('data-info')));
+const LEVELS = ['Разведка','Конструктор ДНК','Охота за мутацией','Транскрипция','Экзамен'];
+
+/* ---------- Вспомогательные функции ---------- */
+const $ = s => document.querySelector(s);
+const scene = $('a-scene'), ui = $('#ui');
+const rand = list => list[Math.floor(Math.random()*list.length)];
+const shuffle = list => {
+  const a = [...list];
+  for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+};
+
+function el(tag, attrs, parent) {
+  const node = document.createElement(tag);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  parent.appendChild(node);
+  return node;
+}
+const text = (parent, value, x, y, options={}, z=0.02) =>
+  el('a-entity', {position:`${x} ${y} ${z}`, label:{value, ...options}}, parent);
+
+let lastClick = 0;
+function onClick(node, action) {
+  node.addEventListener('click', () => {
+    const now = performance.now();
+    if (now-lastClick < 300) return;        // защита от двойного срабатывания
+    lastClick = now;
+    action();
   });
-  document.querySelector('#panel-close').addEventListener('click',()=>panel.setAttribute('visible',false));
+}
+function button(parent, value, x, y, w, h, action, options={}) {
+  const b = text(parent, value, x, y,
+    {width:w, height:h, size:0.15, bg:'#1b3a6b', border:'#62eaff', ...options}, 0.05);
+  b.classList.add('clickable');
+  b.addEventListener('mouseenter', () => b.object3D.scale.set(1.05,1.05,1));
+  b.addEventListener('mouseleave', () => b.object3D.scale.set(1,1,1));
+  onClick(b, action);
+  return b;
+}
 
-  // Сбор энергетических образцов.
-  document.querySelectorAll('.sample').forEach(el=>{
-    el.addEventListener('click',()=>{
-      if(el.getAttribute('data-collected')==='true')return;
-      el.setAttribute('data-collected','true');
-      el.setAttribute('visible',false);
-      samples++;
-      updateHud();
-      notify(`Энергетический образец получен! ${samples}/5`);
+let audio;
+function beep(good) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const osc = audio.createOscillator(), gain = audio.createGain();
+    osc.frequency.setValueAtTime(good?520:180, audio.currentTime);
+    if (good) osc.frequency.setValueAtTime(780, audio.currentTime+0.09);
+    gain.gain.setValueAtTime(0.08, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime+0.25);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(); osc.stop(audio.currentTime+0.25);
+  } catch (e) { /* звук не обязателен */ }
+}
+
+/* ---------- Состояние игры ---------- */
+let state;
+function newState(level, campaign) {
+  return { level, campaign, score:0, max:0, mistakes:new Set(), visited:new Set(), exploring:false };
+}
+function award(points, firstTry) {
+  state.max += points;
+  if (firstTry) state.score += points;
+}
+
+function clearUI() {
+  while (ui.firstChild) ui.removeChild(ui.firstChild);
+  if (state) state.exploring = false;
+}
+function board(title) {
+  clearUI();
+  const b = el('a-entity', {position:'0 1.9 -2.2'}, ui);
+  text(b, '', 0, 0, {width:5, height:3.4, bg:'rgba(7,23,45,0.97)', border:'#2a6f9e'}, 0);
+  text(b, title, -0.25, 1.46, {width:4.1, height:0.32, size:0.18, color:'#62eaff'});
+  button(b, 'Меню', 2.12, 1.46, 0.55, 0.28, menu, {size:0.12});
+  text(b, `Очки: ${state.score}`, 0, 1.17, {width:2, height:0.22, size:0.12, color:'#ffc857'});
+  return b;
+}
+
+/* ---------- Меню ---------- */
+function menu() {
+  state = newState(0,false);
+  clearUI();
+  const b = el('a-entity', {position:'0 1.9 -2.2'}, ui);
+  text(b, '', 0, 0, {width:4, height:3.4, bg:'rgba(7,23,45,0.97)', border:'#2a6f9e'}, 0);
+  text(b, 'ТАЙНЫ ДНК', 0, 1.42, {width:3.6, height:0.38, size:0.25, color:'#62eaff'});
+  let best = 0;
+  try { best = Number(localStorage.getItem('dnaBest')) || 0; } catch (e) {}
+  text(b, best ? `Лучший результат: ${best} очков` : 'Выберите миссию', 0, 1.08,
+    {width:3.6, height:0.25, size:0.13, color:'#ffc857'});
+  button(b, '▶ Пройти всю игру', 0, 0.68, 3.2, 0.4, () => startLevel(0,true), {bg:'#176f8f', size:0.19});
+  LEVELS.forEach((name,i) =>
+    button(b, `${i+1}. ${name}`, 0, 0.2-i*0.38, 3.2, 0.32, () => startLevel(i,false)));
+}
+
+function startLevel(i, campaign) {
+  if (!campaign || i===0) state = newState(i,campaign);
+  state.level = i;
+  [explore, builder, mutation, transcription, quiz][i]();
+}
+function levelDone(message) {
+  const b = board('МИССИЯ ВЫПОЛНЕНА');
+  text(b, message, 0, 0.35, {width:4.4, height:1.1, size:0.17});
+  const next = state.level+1;
+  if (state.campaign && next < LEVELS.length)
+    button(b, `Дальше: ${LEVELS[next]} →`, 0, -0.75, 3.4, 0.42, () => startLevel(next,true), {bg:'#176f8f'});
+  else
+    button(b, 'Мой результат →', 0, -0.75, 3.4, 0.42, results, {bg:'#176f8f'});
+}
+function results() {
+  const percent = Math.round(100*state.score/state.max);
+  const stars = percent>=90 ? 3 : percent>=70 ? 2 : 1;
+  const rank = ['Лаборант','Исследователь','Генетик'][stars-1];
+  if (state.campaign) {
+    try {
+      if (state.score > (Number(localStorage.getItem('dnaBest'))||0)) localStorage.setItem('dnaBest', state.score);
+    } catch (e) {}
+  }
+  const b = board('РЕЗУЛЬТАТ');
+  text(b, '★'.repeat(stars)+'☆'.repeat(3-stars), 0, 0.75, {width:3, height:0.55, size:0.42, color:'#ffc857'});
+  text(b, `${rank}: ${state.score} из ${state.max} (${percent}%)`, 0, 0.3, {width:4.4, height:0.35, size:0.19});
+  text(b, state.mistakes.size ? 'Стоит повторить: '+[...state.mistakes].join(', ') : 'Ни одной ошибки!',
+    0, -0.28, {width:4.4, height:0.65, size:0.14, color:'#9dffca'});
+  const again = state.level, campaign = state.campaign;
+  button(b, 'Сыграть ещё раз', 0, -1.0, 2.8, 0.4, () => startLevel(campaign?0:again,campaign), {bg:'#176f8f'});
+}
+
+/* ---------- Миссия 1: разведка ---------- */
+function explore() {
+  clearUI();
+  state.exploring = true;
+  const total = Object.keys(INFO).length;
+  const bar = el('a-entity', {position:'0 3.6 -2.2'}, ui);
+  text(bar, `Нажимайте на светящиеся объекты. Изучено ${state.visited.size} из ${total}. Очки: ${state.score}`,
+    -0.35, 0, {width:3.8, height:0.42, size:0.13, bg:'rgba(7,23,45,0.95)', border:'#2a6f9e'});
+  button(bar, 'Меню', 1.95, 0, 0.65, 0.3, menu, {size:0.12});
+}
+function showInfo(key) {
+  if (!state || !state.exploring) return;
+  const item = INFO[key];
+  if (!state.visited.has(key)) { state.visited.add(key); award(10,true); beep(true); }
+  explore();
+  state.exploring = false;                 // пока карточка открыта, экспонаты не нажимаются
+  const card = el('a-entity', {position:'0 1.7 -1.7'}, ui);
+  text(card, '', 0, 0, {width:3.6, height:2.1, bg:'rgba(7,23,45,0.98)', border:'#62eaff'}, 0);
+  text(card, item.title, 0, 0.78, {width:3.3, height:0.35, size:0.19, color:'#62eaff'});
+  text(card, item.text, 0, 0.07, {width:3.3, height:1.05, size:0.14});
+  const done = state.visited.size === Object.keys(INFO).length;
+  button(card, done ? 'Завершить миссию' : 'Понятно', 0, -0.75, 1.9, 0.36,
+    () => done ? levelDone('Вы изучили все экспонаты. Теперь применим знания на практике!') : explore());
+}
+
+/* ---------- Миссии 2 и 4: сборка цепи ---------- */
+function assemble(cfg) {
+  const template = Array.from({length:cfg.length}, () => rand(['A','T','G','C']));
+  let index = 0, firstTry = true, message = cfg.rule, messageColor = '#d9eaff';
+
+  function draw() {
+    const b = board(cfg.title);
+    const step = 0.52, x0 = -step*(cfg.length-1)/2;
+    text(b, cfg.topName, 0, 0.94, {width:4, height:0.22, size:0.12, color:'#9fc4e8'});
+    template.forEach((base,i) => {
+      const x = x0+i*step, built = i<index ? cfg.pair[base] : (i===index ? '?' : '');
+      text(b, base, x, 0.62, {width:0.45, height:0.38, size:0.24, color:'#06101f', bg:COLORS[base]});
+      if (i<index) text(b, '│', x, 0.34, {width:0.2, height:0.18, size:0.13});
+      text(b, built, x, 0.07, {width:0.45, height:0.38, size:0.24,
+        color: i<index ? '#06101f' : '#ffffff',
+        bg: i<index ? COLORS[built] : '#122846', border: i===index ? '#ffc857' : ''});
     });
-  });
+    text(b, cfg.bottomName, 0, -0.22, {width:4, height:0.22, size:0.12, color:'#9fc4e8'});
+    text(b, message, 0, -0.62, {width:4.6, height:0.48, size:0.14, color:messageColor});
 
-  document.querySelector('#start').addEventListener('click',()=>{
-    document.querySelector('#intro').style.display='none';
-    notify('Экспедиция началась. Исследуй лабораторию!');
+    if (index === cfg.length) {
+      button(b, 'Далее →', 0, -1.3, 2, 0.42, () => levelDone(cfg.finish), {bg:'#176f8f'});
+      return;
+    }
+    const w = 4.4/cfg.choices.length;
+    cfg.choices.forEach((choice,i) =>
+      button(b, `${choice}\n${NAMES[choice]}`, -2.2+w*(i+0.5), -1.3, w-0.1, 0.56,
+        () => answer(choice), {border:COLORS[choice], size:0.15}));
+  }
+  function answer(choice) {
+    const base = template[index], right = cfg.pair[base];
+    if (choice === right) {
+      award(10,firstTry);
+      message = `Верно! ${base} → ${right}`; messageColor = '#76f0ad';
+      index++; firstTry = true; beep(true);
+    } else {
+      firstTry = false; state.mistakes.add(cfg.topic);
+      message = `Не подходит. ${cfg.rule}`; messageColor = '#ff8fae';
+      beep(false);
+    }
+    draw();
+  }
+  draw();
+}
+
+function builder() {
+  assemble({
+    title:'КОНСТРУКТОР ДНК', length:8, pair:DNA_PAIR, choices:['A','T','G','C'],
+    topName:"Исходная цепь ДНК (5' → 3')", bottomName:"Новая цепь ДНК (3' → 5')",
+    rule:'Правило: A соединяется с T, G соединяется с C.',
+    topic:'комплементарные пары',
+    finish:'Вторая цепь готова. Так при репликации каждая цепь служит матрицей для новой.'
   });
-  updateHud();
+}
+function transcription() {
+  assemble({
+    title:'ТРАНСКРИПЦИЯ: ДНК → РНК', length:6, pair:RNA_PAIR, choices:['A','U','G','C','T'],
+    topName:"Матричная цепь ДНК (3' → 5')", bottomName:"Матричная РНК (5' → 3')",
+    rule:'В РНК нет тимина: A→U, T→A, G→C, C→G.',
+    topic:'транскрипция',
+    finish:'Матричная РНК готова! Она выходит из ядра к рибосомам, где по ней собирается белок.'
+  });
+}
+
+/* ---------- Миссия 3: поиск мутации ---------- */
+function mutation() {
+  const rounds = 5;
+  let round = 0;
+
+  function nextRound() {
+    const top = Array.from({length:7}, () => rand(['A','T','G','C']));
+    const bottom = top.map(base => DNA_PAIR[base]);
+    const bad = Math.floor(Math.random()*top.length);
+    bottom[bad] = rand(['A','T','G','C'].filter(base => base !== DNA_PAIR[top[bad]]));
+    let firstTry = true, solved = false;
+
+    function draw(message, color='#d9eaff') {
+      const b = board(`ОХОТА ЗА МУТАЦИЕЙ ${round+1}/${rounds}`);
+      top.forEach((base,i) => {
+        const x = -1.8+i*0.6;
+        const pick = button(b, '', x, 0.27, 0.54, 1.25, () => choose(i),
+          {bg:'#122846', border: solved && i===bad ? '#ffc857' : '#2a6f9e'});
+        [[base,0.31],[solved && i===bad ? DNA_PAIR[base] : bottom[i],-0.31]].forEach(([letter,y]) =>
+          text(pick, letter, 0, y, {width:0.42, height:0.45, size:0.26, color:'#06101f', bg:COLORS[letter]}, 0.01));
+      });
+      text(b, message, 0, -0.75, {width:4.6, height:0.55, size:0.15, color});
+      if (solved) button(b, 'Далее →', 0, -1.35, 2, 0.38, () => {
+        round++;
+        round < rounds ? nextRound() : levelDone('Все мутации найдены и исправлены! В клетке этим занимаются ферменты репарации.');
+      }, {bg:'#176f8f'});
+    }
+    function choose(i) {
+      if (solved) return;
+      if (i === bad) {
+        solved = true; award(20,firstTry); beep(true);
+        draw(`Мутация исправлена! Было ${top[bad]}–${bottom[bad]}, должно быть ${top[bad]}–${DNA_PAIR[top[bad]]}.`, '#76f0ad');
+      } else {
+        firstTry = false; state.mistakes.add('поиск мутаций'); beep(false);
+        draw(`Пара ${top[i]}–${bottom[i]} правильная. Ищите дальше.`, '#ff8fae');
+      }
+    }
+    draw('Одна пара оснований неправильная. Нажмите на неё.');
+  }
+  nextRound();
+}
+
+/* ---------- Миссия 5: экзамен ---------- */
+function quiz() {
+  const questions = shuffle(QUIZ);
+  let index = 0;
+
+  function ask() {
+    const [question, options, why, topic] = questions[index];
+    const right = options[0], order = shuffle(options);
+    let chosen = null;
+
+    function draw() {
+      const b = board(`ЭКЗАМЕН ${index+1}/${questions.length}`);
+      text(b, question, 0, 0.8, {width:4.6, height:0.46, size:0.17});
+      order.forEach((option,i) => {
+        const bg = !chosen ? '#1b3a6b' : option===right ? '#17734a' : option===chosen ? '#8f2748' : '#1b3a6b';
+        button(b, option, 0, 0.3-i*0.45, 4.2, 0.38, () => {
+          if (chosen) return;
+          chosen = option;
+          const ok = option===right;
+          award(10,ok); beep(ok);
+          if (!ok) state.mistakes.add(topic);
+          draw();
+        }, {bg});
+      });
+      if (!chosen) return;
+      text(b, why, 0, -1.04, {width:4.6, height:0.34, size:0.13, color:'#9dffca'});
+      button(b, 'Далее →', 0, -1.44, 1.8, 0.32, () => {
+        index++;
+        index < questions.length ? ask() : levelDone('Экзамен сдан. Посмотрим, что у вас получилось!');
+      }, {bg:'#176f8f'});
+    }
+    draw();
+  }
+  ask();
+}
+
+/* ---------- Лаборатория ---------- */
+function buildDNA() {
+  const dna = $('#dna-model'), steps = 30, radius = 1, height = 4.6;
+  const cycle = ['A','G','T','C','G','A','C','T'];
+  const sphere = new THREE.SphereGeometry(1,14,10), rod = new THREE.CylinderGeometry(1,1,1,8);
+  const materials = {};
+  const material = color => materials[color] ||
+    (materials[color] = new THREE.MeshStandardMaterial({color, emissive:color, emissiveIntensity:0.3}));
+
+  function atom(p,color,r) {
+    const mesh = new THREE.Mesh(sphere, material(color));
+    mesh.position.copy(p); mesh.scale.setScalar(r);
+    dna.object3D.add(mesh);
+  }
+  function bond(a,b,color,r) {
+    const dir = new THREE.Vector3().subVectors(b,a);
+    const mesh = new THREE.Mesh(rod, material(color));
+    mesh.position.copy(a).add(b).multiplyScalar(0.5);
+    mesh.scale.set(r, dir.length(), r);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.normalize());
+    dna.object3D.add(mesh);
+  }
+  const point = (i,shift) => {
+    const angle = i/10*Math.PI*2 + shift;               // 10 пар на виток
+    return new THREE.Vector3(Math.cos(angle)*radius, i/steps*height-height/2, -Math.sin(angle)*radius);
+  };
+  for (let i=0;i<=steps;i++) {
+    const a = point(i,0), b = point(i,Math.PI*0.8);      // большая и малая бороздки
+    const mid = a.clone().add(b).multiplyScalar(0.5);
+    const base = cycle[i%cycle.length];
+    atom(a,'#dcecff',0.1); atom(b,'#7f9bc4',0.1);
+    bond(a,mid,COLORS[base],0.045); bond(mid,b,COLORS[DNA_PAIR[base]],0.045);
+    if (i<steps) {
+      bond(a,point(i+1,0),'#dcecff',0.04);
+      bond(b,point(i+1,Math.PI*0.8),'#7f9bc4',0.04);
+    }
+  }
+}
+
+function buildExhibits() {
+  const root = $('#exhibits');
+  const exhibit = (key,node) => { node.classList.add('clickable'); onClick(node, () => showInfo(key)); };
+  const glow = (color) => `color:${color};emissive:${color};emissiveIntensity:0.6`;
+
+  // Клетка и ядро. Внешняя сфера не кликается, чтобы не загораживать ядро.
+  const cell = el('a-entity', {position:'-4.6 2.45 -6'}, root);
+  el('a-sphere', {radius:1, material:'color:#42bde8;opacity:0.2;transparent:true;depthWrite:false'}, cell);
+  el('a-torus', {radius:1, 'radius-tubular':0.045, material:glow('#54dfff')}, cell);
+  exhibit('nucleus', el('a-sphere', {radius:0.42, material:glow('#a77aff')}, cell));
+  exhibit('cell', text(cell, 'КЛЕТКА', 0, -1.35, {width:1.5, height:0.38, size:0.2, bg:'#123a5c', border:'#54dfff'}));
+  text(cell, 'ядро', 0, 0.62, {width:0.8, height:0.25, size:0.15}, 0.5);
+
+  // Хромосома.
+  const chromosome = el('a-entity', {position:'4.6 2.45 -6'}, root);
+  [[-0.3,0.43,35,'#ff6eaa'],[0.3,0.43,-35,'#a77aff'],[-0.3,-0.43,-35,'#ff6eaa'],[0.3,-0.43,35,'#a77aff']]
+    .forEach(([x,y,angle,color]) => el('a-cylinder',
+      {position:`${x} ${y} 0`, rotation:`0 0 ${angle}`, radius:0.14, height:1.05, material:glow(color)}, chromosome));
+  el('a-sphere', {radius:0.2, color:'#f5c7ff'}, chromosome);
+  text(chromosome, 'ХРОМОСОМА', 0, -1.35, {width:1.9, height:0.38, size:0.2, bg:'#2d2260', border:'#a77aff'});
+  exhibit('chromosome', chromosome);
+
+  [['dna','ДВОЙНАЯ СПИРАЛЬ','-2.4 2.8 -3.6','#62eaff'],
+   ['gene','ГЕНЫ','2.4 2.8 -3.6','#76f0ad'],
+   ['bases','ОСНОВАНИЯ','-2 0.45 -3','#ff77ac'],
+   ['function','ФУНКЦИИ ДНК','2 0.45 -3','#b58aff']].forEach(([key,name,position,color]) => {
+    const station = el('a-entity', {position}, root);
+    el('a-sphere', {radius:0.24, material:glow(color),
+      animation:'property:scale;to:1.2 1.2 1.2;dir:alternate;dur:1200;loop:true'}, station);
+    text(station, name, 0, 0.5, {width:1.8, height:0.32, size:0.16, bg:'#07172d', border:color});
+    exhibit(key, station);
+  });
+}
+
+function buildStars() {
+  const points = [];
+  for (let i=0;i<400;i++)
+    points.push(new THREE.Vector3((Math.random()-0.5)*50, Math.random()*20-1, -Math.random()*30-8));
+  $('#stars').object3D.add(new THREE.Points(
+    new THREE.BufferGeometry().setFromPoints(points),
+    new THREE.PointsMaterial({color:'#8bdfff', size:0.07})));
+}
+
+// На узком (вертикальном) экране камера отодвигается, чтобы панель помещалась целиком.
+function fitCamera() {
+  const aspect = window.innerWidth/window.innerHeight;
+  const distance = Math.max(3.7, 2.65/(Math.tan(THREE.MathUtils.degToRad(40))*aspect));
+  $('#rig').object3D.position.z = scene.is('vr-mode') ? 1.5 : distance-2.2;
+}
+
+let gaze;
+function init() {
+  buildDNA(); buildExhibits(); buildStars(); fitCamera();
+  window.addEventListener('resize', fitCamera);
+  scene.addEventListener('enter-vr', () => {
+    fitCamera();
+    // Телефон в картонных очках: выбор взглядом.
+    if (AFRAME.utils.device.isMobile() && !AFRAME.utils.device.isMobileVR())
+      gaze = el('a-cursor', {fuse:true, 'fuse-timeout':1500, raycaster:'objects:.clickable;far:30'}, $('a-camera'));
+  });
+  scene.addEventListener('exit-vr', () => {
+    fitCamera();
+    if (gaze) { gaze.remove(); gaze = null; }
+  });
+  $('#start').addEventListener('click', () => {
+    $('#intro').style.display = 'none';
+    menu();
+  });
+}
+scene.hasLoaded ? init() : scene.addEventListener('loaded', init);
 </script>
-</a-scene>
 </body>
 </html>
