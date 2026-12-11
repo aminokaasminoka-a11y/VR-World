@@ -6,21 +6,23 @@
   <title>VR-игра — Тайны ДНК</title>
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <style>
-    html, body { margin:0; width:100%; height:100%; overflow:hidden; font-family:Arial,sans-serif; }
+    html, body { margin:0; width:100%; height:100%; overflow:hidden; font-family:Arial,sans-serif; background:#030817; }
     #intro {
       position:fixed; z-index:10; inset:0; display:flex; overflow:auto;
       padding:24px; box-sizing:border-box; color:#effaff; text-align:center;
       background:radial-gradient(circle at center,rgba(18,54,91,.97),rgba(3,9,25,.99));
     }
     #intro .content { max-width:680px; margin:auto; }
-    #intro h1 { color:#62eaff; font-size:clamp(28px,5vw,48px); margin:0 0 14px; }
+    #intro h1 { color:#62eaff; font-size:clamp(28px,5vw,48px); margin:0 0 14px; text-shadow:0 0 18px #1bbddc; }
     #intro p, #intro li { line-height:1.6; color:#d3e7f5; }
     #intro ol { display:inline-block; text-align:left; margin:0 0 8px; }
-    #start {
-      border:0; border-radius:30px; padding:14px 34px; margin-top:12px;
+    #intro button {
+      border:0; border-radius:30px; padding:14px 34px; margin:12px 6px 0;
       background:linear-gradient(90deg,#16c9df,#657dff); color:white;
       font-size:17px; font-weight:bold; cursor:pointer;
     }
+    #intro #start-vr { display:none; background:linear-gradient(90deg,#ff6d9e,#b58aff); }
+    .hint { font-size:14px; opacity:.8; }
   </style>
 </head>
 <body>
@@ -36,25 +38,37 @@
       <li><b>Транскрипция</b> — соберите молекулу РНК</li>
       <li><b>Экзамен</b> — ответьте на 8 вопросов</li>
     </ol>
-    <p>Выбирайте объекты мышью, пальцем или лучом VR-контроллера.<br>Осмотр — перетаскивание, движение — WASD.</p>
+    <p class="hint">
+      <b>Компьютер / телефон:</b> выбор — мышью или пальцем, осмотр — перетаскивание, движение — WASD.<br>
+      <b>VR-очки:</b> луч и курок — выбор, левый стик — ходьба, правый стик — поворот,
+      боковая кнопка (grip) — вернуть панель перед собой.
+    </p>
     <button id="start">Играть</button>
+    <button id="start-vr">Играть в VR-очках</button>
   </div>
 </div>
 
-<a-scene background="color:#030817" cursor="rayOrigin: mouse"
+<a-scene background="color:#030817"
+  fog="type:exponential;color:#050c22;density:0.028"
+  renderer="antialias:true;colorManagement:true;highRefreshRate:true;foveationLevel:1;maxCanvasWidth:1920;maxCanvasHeight:1920"
+  cursor="rayOrigin: mouse"
   raycaster="objects: .clickable; far: 30"
   webxr="optionalFeatures: local-floor">
 
-  <a-entity light="type:ambient;color:#9bb9ff;intensity:1.6"></a-entity>
+  <a-entity light="type:ambient;color:#9bb9ff;intensity:1.3"></a-entity>
   <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="2 5 3"></a-entity>
-  <a-entity id="stars"></a-entity>
+  <a-entity light="type:point;color:#62eaff;intensity:2.2;distance:12;decay:1.5" position="0 1.2 -7"></a-entity>
 
-  <a-cylinder position="0 -0.16 -7" radius="13" height="0.25"
-    material="color:#101d3a;metalness:0.2;roughness:0.7"></a-cylinder>
-  <a-torus position="0 -0.025 -7" rotation="-90 0 0" radius="9.8" radius-tubular="0.025"
-    material="color:#1bbddc;emissive:#087a9c;emissiveIntensity:1.2"></a-torus>
-  <a-torus position="0 -0.02 -7" rotation="-90 0 0" radius="7.6" radius-tubular="0.018"
-    material="color:#795cff;emissive:#3920a5;emissiveIntensity:1"></a-torus>
+  <!-- Платформа -->
+  <a-cylinder position="0 -0.16 -7" radius="13" height="0.25" segments-radial="96"
+    material="color:#0b1630;metalness:0.6;roughness:0.35"></a-cylinder>
+  <a-torus position="0 -0.025 -7" rotation="-90 0 0" radius="9.8" radius-tubular="0.03" segments-radial="8" segments-tubular="128"
+    material="color:#1bbddc;emissive:#1bbddc;emissiveIntensity:1.4"
+    animation="property:material.emissiveIntensity;from:0.8;to:1.8;dir:alternate;dur:2400;loop:true"></a-torus>
+  <a-torus position="0 -0.02 -7" rotation="-90 0 0" radius="7.6" radius-tubular="0.02" segments-radial="8" segments-tubular="128"
+    material="color:#795cff;emissive:#795cff;emissiveIntensity:1.2"></a-torus>
+  <a-torus position="0 -0.015 -7" rotation="-90 0 0" radius="2.2" radius-tubular="0.04" segments-radial="8" segments-tubular="96"
+    material="color:#62eaff;emissive:#62eaff;emissiveIntensity:1.5"></a-torus>
 
   <a-entity id="dna-model" position="0 2.6 -7"
     animation="property:rotation;to:0 360 0;dur:30000;easing:linear;loop:true"></a-entity>
@@ -64,34 +78,50 @@
 
   <a-entity id="rig" position="0 0 1.5">
     <a-camera position="0 1.6 0" look-controls wasd-controls="acceleration:18"></a-camera>
+    <a-entity id="hand-left" laser-controls="hand:left" raycaster="objects:.clickable;far:30"
+      line="color:#62eaff;opacity:0.8"></a-entity>
+    <a-entity id="hand-right" laser-controls="hand:right" raycaster="objects:.clickable;far:30"
+      line="color:#62eaff;opacity:0.8"></a-entity>
   </a-entity>
-  <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:30" line="color:#62eaff"></a-entity>
-  <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:30" line="color:#62eaff"></a-entity>
 </a-scene>
 
 <script>
-/* ---------- Русский текст ----------
+/* =========================================================
+   Надписи на кириллице
    Стандартный шрифт a-text не содержит кириллицу,
-   поэтому надписи рисуются на canvas и накладываются на плоскость. */
+   поэтому текст рисуется на canvas и накладывается на плоскость.
+   ========================================================= */
 AFRAME.registerComponent('label', {
   schema: {
     value:{type:'string'}, width:{default:2}, height:{default:0.4}, size:{default:0.16},
-    color:{default:'#ffffff'}, bg:{default:''}, border:{default:''}, align:{default:'center'}
+    color:{default:'#ffffff'}, bg:{default:''}, border:{default:''}, align:{default:'center'},
+    glow:{default:false}
   },
   update() {
-    const d = this.data, k = 220;                      // пикселей на единицу сцены
+    const d = this.data, k = 256;                      // пикселей на единицу сцены (чётче в шлеме)
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(d.width*k);
     canvas.height = Math.round(d.height*k);
-    const g = canvas.getContext('2d'), pad = 0.06*k;
+    const g = canvas.getContext('2d'), pad = 0.07*k, inset = 8;
 
     if (d.bg || d.border) {
       g.beginPath();
-      const r = Math.min(24, canvas.height/3);
-      g.roundRect ? g.roundRect(3,3,canvas.width-6,canvas.height-6,r)
-                  : g.rect(3,3,canvas.width-6,canvas.height-6);
-      if (d.bg) { g.fillStyle = d.bg; g.fill(); }
-      if (d.border) { g.strokeStyle = d.border; g.lineWidth = 5; g.stroke(); }
+      const r = Math.min(28, canvas.height/3);
+      const w = canvas.width-2*inset, h = canvas.height-2*inset;
+      g.roundRect ? g.roundRect(inset,inset,w,h,r) : g.rect(inset,inset,w,h);
+      if (d.bg) {
+        g.fillStyle = d.bg; g.fill();
+        // лёгкий стеклянный блик сверху
+        const shine = g.createLinearGradient(0,0,0,canvas.height);
+        shine.addColorStop(0,'rgba(255,255,255,0.12)');
+        shine.addColorStop(0.5,'rgba(255,255,255,0)');
+        g.fillStyle = shine; g.fill();
+      }
+      if (d.border) {
+        g.shadowColor = d.border; g.shadowBlur = 14;
+        g.strokeStyle = d.border; g.lineWidth = 5; g.stroke();
+        g.shadowBlur = 0;
+      }
     }
 
     // Перенос строк; если текст не помещается, шрифт уменьшается.
@@ -116,6 +146,7 @@ AFRAME.registerComponent('label', {
     g.fillStyle = d.color;
     g.textBaseline = 'middle';
     g.textAlign = d.align;
+    if (d.glow) { g.shadowColor = d.color; g.shadowBlur = px*0.4; }
     const x = d.align === 'left' ? pad : canvas.width/2;
     const top = canvas.height/2 - (lines.length-1)*px*0.65;
     lines.forEach((line,i) => g.fillText(line, x, top+i*px*1.3));
@@ -123,10 +154,10 @@ AFRAME.registerComponent('label', {
     this.dispose();
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
+    texture.anisotropy = maxAnisotropy();
     this.el.setObject3D('mesh', new THREE.Mesh(
       new THREE.PlaneGeometry(d.width,d.height),
-      new THREE.MeshBasicMaterial({map:texture, transparent:true, toneMapped:false})
+      new THREE.MeshBasicMaterial({map:texture, transparent:true, toneMapped:false, fog:false})
     ));
   },
   dispose() {
@@ -137,6 +168,142 @@ AFRAME.registerComponent('label', {
   },
   remove() { this.dispose(); }
 });
+
+/* =========================================================
+   VR: передвижение стиками
+   Левый стик — ходьба по направлению взгляда, правый — поворот рывком на 30°
+   (рывок вместо плавного поворота меньше укачивает).
+   ========================================================= */
+AFRAME.registerComponent('vr-locomotion', {
+  schema: { speed:{default:2}, turn:{default:30} },
+  init() {
+    this.move = {x:0, y:0};
+    this.turnReady = true;
+    this.cam = this.el.querySelector('a-camera');
+    $('#hand-left').addEventListener('thumbstickmoved', e => { this.move.x = e.detail.x; this.move.y = e.detail.y; });
+    $('#hand-right').addEventListener('thumbstickmoved', e => {
+      const x = e.detail.x;
+      if (Math.abs(x) < 0.3) { this.turnReady = true; return; }
+      if (Math.abs(x) > 0.75 && this.turnReady) { this.turnReady = false; this.snap(x > 0 ? -1 : 1); }
+    });
+  },
+  snap(sign) {
+    // Поворачиваем вокруг головы игрока, а не вокруг центра rig.
+    const before = new THREE.Vector3(), after = new THREE.Vector3(), rig = this.el.object3D;
+    this.cam.object3D.getWorldPosition(before);
+    rig.rotation.y += sign*THREE.MathUtils.degToRad(this.data.turn);
+    rig.updateMatrixWorld(true);
+    this.cam.object3D.getWorldPosition(after);
+    rig.position.x += before.x-after.x;
+    rig.position.z += before.z-after.z;
+  },
+  tick(t, dt) {
+    const {x, y} = this.move;
+    if (Math.hypot(x,y) < 0.15 || !dt) return;
+    const yaw = cameraYaw(this.cam.object3D), s = this.data.speed*Math.min(dt,50)/1000;
+    const pos = this.el.object3D.position;
+    pos.x += (Math.cos(yaw)*x - Math.sin(yaw)*-y)*s;
+    pos.z += (-Math.sin(yaw)*x - Math.cos(yaw)*-y)*s;
+    // не даём уйти за край платформы
+    const dx = pos.x, dz = pos.z+7, r = Math.hypot(dx,dz), limit = 11;
+    if (r > limit) { pos.x = dx/r*limit; pos.z = dz/r*limit-7; }
+  }
+});
+
+/* =========================================================
+   VR: панель «ленивого следования»
+   Если игрок отвернулся больше чем на ~50° или отошёл, панель плавно
+   возвращается перед ним. Кнопка grip — вернуть мгновенно.
+   ========================================================= */
+AFRAME.registerComponent('ui-follow', {
+  init() { this.yaw = 0; this.following = false; },
+  pose() {
+    const cam = $('a-camera').object3D, p = new THREE.Vector3();
+    cam.getWorldPosition(p);
+    return {p, yaw:cameraYaw(cam)};
+  },
+  target({p, yaw}) {
+    // Панель стоит в ~3.4 м от глаз, центр чуть выше уровня глаз.
+    return new THREE.Vector3(p.x - Math.sin(yaw)*1.2, Math.max(-0.5, p.y-1.75), p.z - Math.cos(yaw)*1.2);
+  },
+  recenter() {
+    const pose = this.pose(), o = this.el.object3D;
+    this.yaw = pose.yaw;
+    o.position.copy(this.target(pose));
+    o.rotation.set(0, pose.yaw, 0);
+    this.following = false;
+  },
+  reset() {
+    this.el.object3D.position.set(0,0,0);
+    this.el.object3D.rotation.set(0,0,0);
+    this.yaw = 0; this.following = false;
+  },
+  tick(t, dt) {
+    if (!this.el.sceneEl.is('vr-mode') || !dt) return;
+    const pose = this.pose(), target = this.target(pose), o = this.el.object3D;
+    const diff = Math.atan2(Math.sin(pose.yaw-this.yaw), Math.cos(pose.yaw-this.yaw));
+    if (!this.following && (Math.abs(diff) > 0.85 || o.position.distanceTo(target) > 1.2)) this.following = true;
+    if (!this.following) return;
+    const k = Math.min(1, Math.min(dt,50)/1000*3.5);
+    this.yaw += diff*k;
+    o.rotation.y = this.yaw;
+    o.position.lerp(target, k);
+    if (Math.abs(diff) < 0.03 && o.position.distanceTo(target) < 0.03) this.following = false;
+  }
+});
+
+/* =========================================================
+   Эффекты: частицы, сканер ДНК, искры при правильном ответе
+   ========================================================= */
+const bursts = [];
+let motes, scanner;
+AFRAME.registerComponent('fx', {
+  tick(t, dt) {
+    if (!dt) return;
+    dt = Math.min(dt,50)/1000;
+    if (motes) {
+      const a = motes.geometry.attributes.position.array;
+      for (let i=1;i<a.length;i+=3) { a[i] += dt*0.12; if (a[i] > 6) a[i] = 0; }
+      motes.geometry.attributes.position.needsUpdate = true;
+    }
+    if (scanner) scanner.position.y = Math.sin(t*0.0007)*2.2;
+    for (let i=bursts.length-1;i>=0;i--) {
+      const b = bursts[i], a = b.pts.geometry.attributes.position.array;
+      b.life += dt;
+      b.vel.forEach((v,j) => {
+        v.y -= 3*dt;
+        a[j*3] += v.x*dt; a[j*3+1] += v.y*dt; a[j*3+2] += v.z*dt;
+      });
+      b.pts.geometry.attributes.position.needsUpdate = true;
+      b.pts.material.opacity = Math.max(0, 1-b.life/1.1);
+      if (b.life > 1.1) {
+        b.pts.parent.remove(b.pts);
+        b.pts.geometry.dispose(); b.pts.material.dispose();
+        bursts.splice(i,1);
+      }
+    }
+  }
+});
+
+function burst(node, color='#ffc857', count=40, power=1) {
+  if (!node || !node.object3D) return;
+  const origin = new THREE.Vector3();
+  node.object3D.getWorldPosition(origin);
+  const pos = new Float32Array(count*3), vel = [];
+  for (let i=0;i<count;i++) {
+    pos.set([origin.x,origin.y,origin.z], i*3);
+    vel.push(new THREE.Vector3((Math.random()-0.5)*2.4*power, (Math.random()*2+0.4)*power, (Math.random()-0.5)*2.4*power));
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+    color, size:0.07, map:dotTexture(), transparent:true, depthWrite:false,
+    blending:THREE.AdditiveBlending, fog:false
+  }));
+  pts.frustumCulled = false;
+  scene.object3D.add(pts);
+  bursts.push({pts, vel, life:0});
+}
 
 /* ---------- Данные ---------- */
 const COLORS = { A:'#28d9ff', T:'#ff6d9e', G:'#b58aff', C:'#76f0ad', U:'#ffc857' };
@@ -176,6 +343,26 @@ const shuffle = list => {
   for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
 };
+const inVR = () => scene.is('vr-mode');
+
+function maxAnisotropy() {
+  try { return scene.renderer.capabilities.getMaxAnisotropy(); } catch (e) { return 4; }
+}
+function cameraYaw(object3D) {
+  const q = new THREE.Quaternion();
+  object3D.getWorldQuaternion(q);
+  return new THREE.Euler().setFromQuaternion(q,'YXZ').y;
+}
+
+let dotTex;
+function dotTexture() {            // мягкая круглая точка для звёзд и искр
+  if (dotTex) return dotTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.3,'rgba(255,255,255,0.8)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0,0,64,64);
+  return dotTex = new THREE.CanvasTexture(c);
+}
 
 function el(tag, attrs, parent) {
   const node = document.createElement(tag);
@@ -186,12 +373,22 @@ function el(tag, attrs, parent) {
 const text = (parent, value, x, y, options={}, z=0.02) =>
   el('a-entity', {position:`${x} ${y} ${z}`, label:{value, ...options}}, parent);
 
-let lastClick = 0;
+/* Вибрация контроллера */
+function pulse(controller, strength, ms) {
+  try {
+    const gp = controller.components['tracked-controls'].controller.gamepad;
+    gp.hapticActuators[0].pulse(strength, ms);
+  } catch (e) { /* нет вибрации — не страшно */ }
+}
+
+let lastClick = 0, lastClicked = null;
 function onClick(node, action) {
-  node.addEventListener('click', () => {
+  node.addEventListener('click', e => {
     const now = performance.now();
     if (now-lastClick < 300) return;        // защита от двойного срабатывания
     lastClick = now;
+    lastClicked = node;
+    if (e.detail && e.detail.cursorEl) pulse(e.detail.cursorEl, 0.6, 45);
     action();
   });
 }
@@ -199,25 +396,54 @@ function button(parent, value, x, y, w, h, action, options={}) {
   const b = text(parent, value, x, y,
     {width:w, height:h, size:0.15, bg:'#1b3a6b', border:'#62eaff', ...options}, 0.05);
   b.classList.add('clickable');
-  b.addEventListener('mouseenter', () => b.object3D.scale.set(1.05,1.05,1));
-  b.addEventListener('mouseleave', () => b.object3D.scale.set(1,1,1));
-  onClick(b, action);
+  b.addEventListener('mouseenter', e => {
+    b.object3D.scale.set(1.06,1.06,1);
+    b.object3D.position.z = 0.09;
+    if (e.detail && e.detail.cursorEl) pulse(e.detail.cursorEl, 0.15, 15);
+  });
+  b.addEventListener('mouseleave', () => { b.object3D.scale.set(1,1,1); b.object3D.position.z = 0.05; });
+  onClick(b, () => { sound('click'); action(); });
   return b;
 }
 
+/* ---------- Звук ---------- */
 let audio;
-function beep(good) {
+function tone(freq, start, dur, type='sine', vol=0.08) {
+  const osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audio.currentTime+start);
+  gain.gain.setValueAtTime(0.0001, audio.currentTime+start);
+  gain.gain.exponentialRampToValueAtTime(vol, audio.currentTime+start+0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime+start+dur);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(audio.currentTime+start); osc.stop(audio.currentTime+start+dur+0.02);
+}
+function sound(kind) {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     audio.resume();
-    const osc = audio.createOscillator(), gain = audio.createGain();
-    osc.frequency.setValueAtTime(good?520:180, audio.currentTime);
-    if (good) osc.frequency.setValueAtTime(780, audio.currentTime+0.09);
-    gain.gain.setValueAtTime(0.08, audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime+0.25);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(); osc.stop(audio.currentTime+0.25);
+    if (kind === 'click') tone(900, 0, 0.05, 'triangle', 0.03);
+    if (kind === 'good') { tone(520, 0, 0.12); tone(780, 0.09, 0.2); }
+    if (kind === 'bad')  tone(170, 0, 0.3, 'sawtooth', 0.05);
+    if (kind === 'win')  [523,659,784,1047].forEach((f,i) => tone(f, i*0.12, 0.35, 'triangle', 0.07));
   } catch (e) { /* звук не обязателен */ }
+}
+function beep(good) {
+  sound(good ? 'good' : 'bad');
+  if (good) burst(lastClicked, '#76f0ad', 30, 0.8);
+}
+
+/* ---------- Озвучка текста (удобно в шлеме, где мелкий текст читать труднее) ---------- */
+let voiceOn = true;
+try { voiceOn = localStorage.getItem('dnaVoice') !== 'off'; } catch (e) {}
+function say(value) {
+  if (!voiceOn || !window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(value.replace(/[–—→]/g, ', '));
+    u.lang = 'ru-RU'; u.rate = 1.02;
+    speechSynthesis.speak(u);
+  } catch (e) {}
 }
 
 /* ---------- Состояние игры ---------- */
@@ -234,13 +460,18 @@ function clearUI() {
   while (ui.firstChild) ui.removeChild(ui.firstChild);
   if (state) state.exploring = false;
 }
-function board(title) {
+function popIn(node) {
+  node.setAttribute('animation__pop', {property:'scale', from:'0.88 0.88 0.88', to:'1 1 1', dur:260, easing:'easeOutBack'});
+}
+function board(title, pop=false) {
   clearUI();
   const b = el('a-entity', {position:'0 1.9 -2.2'}, ui);
-  text(b, '', 0, 0, {width:5, height:3.4, bg:'rgba(7,23,45,0.97)', border:'#2a6f9e'}, 0);
-  text(b, title, -0.25, 1.46, {width:4.1, height:0.32, size:0.18, color:'#62eaff'});
+  if (pop) popIn(b);
+  text(b, '', 0, 0, {width:5, height:3.4, bg:'rgba(7,23,45,0.96)', border:'#2a6f9e'}, 0);
+  text(b, title, -0.25, 1.46, {width:4.1, height:0.32, size:0.18, color:'#62eaff', glow:true});
   button(b, 'Меню', 2.12, 1.46, 0.55, 0.28, menu, {size:0.12});
-  text(b, `Очки: ${state.score}`, 0, 1.17, {width:2, height:0.22, size:0.12, color:'#ffc857'});
+  const progress = state.campaign ? ` · Миссия ${state.level+1} из ${LEVELS.length}` : '';
+  text(b, `Очки: ${state.score}${progress}`, 0, 1.17, {width:3, height:0.22, size:0.12, color:'#ffc857'});
   return b;
 }
 
@@ -248,16 +479,24 @@ function board(title) {
 function menu() {
   state = newState(0,false);
   clearUI();
+  if (window.speechSynthesis) speechSynthesis.cancel();
   const b = el('a-entity', {position:'0 1.9 -2.2'}, ui);
-  text(b, '', 0, 0, {width:4, height:3.4, bg:'rgba(7,23,45,0.97)', border:'#2a6f9e'}, 0);
-  text(b, 'ТАЙНЫ ДНК', 0, 1.42, {width:3.6, height:0.38, size:0.25, color:'#62eaff'});
+  popIn(b);
+  text(b, '', 0, 0, {width:4, height:3.9, bg:'rgba(7,23,45,0.96)', border:'#2a6f9e'}, 0);
+  text(b, 'ТАЙНЫ ДНК', 0, 1.62, {width:3.6, height:0.4, size:0.26, color:'#62eaff', glow:true});
   let best = 0;
   try { best = Number(localStorage.getItem('dnaBest')) || 0; } catch (e) {}
-  text(b, best ? `Лучший результат: ${best} очков` : 'Выберите миссию', 0, 1.08,
+  text(b, best ? `Лучший результат: ${best} очков` : 'Выберите миссию', 0, 1.28,
     {width:3.6, height:0.25, size:0.13, color:'#ffc857'});
-  button(b, '▶ Пройти всю игру', 0, 0.68, 3.2, 0.4, () => startLevel(0,true), {bg:'#176f8f', size:0.19});
+  button(b, '▶ Пройти всю игру', 0, 0.88, 3.2, 0.4, () => startLevel(0,true), {bg:'#176f8f', size:0.19});
   LEVELS.forEach((name,i) =>
-    button(b, `${i+1}. ${name}`, 0, 0.2-i*0.38, 3.2, 0.32, () => startLevel(i,false)));
+    button(b, `${i+1}. ${name}`, 0, 0.4-i*0.38, 3.2, 0.32, () => startLevel(i,false)));
+  button(b, `Озвучка: ${voiceOn ? 'вкл' : 'выкл'}`, 0, -1.6, 2, 0.3, () => {
+    voiceOn = !voiceOn;
+    try { localStorage.setItem('dnaVoice', voiceOn ? 'on' : 'off'); } catch (e) {}
+    if (voiceOn) say('Озвучка включена'); else if (window.speechSynthesis) speechSynthesis.cancel();
+    menu();
+  }, {size:0.12, bg:'#132c52', border:'#4a7fb0'});
 }
 
 function startLevel(i, campaign) {
@@ -266,8 +505,10 @@ function startLevel(i, campaign) {
   [explore, builder, mutation, transcription, quiz][i]();
 }
 function levelDone(message) {
-  const b = board('МИССИЯ ВЫПОЛНЕНА');
+  const b = board('МИССИЯ ВЫПОЛНЕНА', true);
   text(b, message, 0, 0.35, {width:4.4, height:1.1, size:0.17});
+  sound('win'); say(message);
+  burst(b, '#ffc857', 90, 1.4);
   const next = state.level+1;
   if (state.campaign && next < LEVELS.length)
     button(b, `Дальше: ${LEVELS[next]} →`, 0, -0.75, 3.4, 0.42, () => startLevel(next,true), {bg:'#176f8f'});
@@ -275,7 +516,7 @@ function levelDone(message) {
     button(b, 'Мой результат →', 0, -0.75, 3.4, 0.42, results, {bg:'#176f8f'});
 }
 function results() {
-  const percent = Math.round(100*state.score/state.max);
+  const percent = state.max ? Math.round(100*state.score/state.max) : 0;
   const stars = percent>=90 ? 3 : percent>=70 ? 2 : 1;
   const rank = ['Лаборант','Исследователь','Генетик'][stars-1];
   if (state.campaign) {
@@ -283,11 +524,13 @@ function results() {
       if (state.score > (Number(localStorage.getItem('dnaBest'))||0)) localStorage.setItem('dnaBest', state.score);
     } catch (e) {}
   }
-  const b = board('РЕЗУЛЬТАТ');
-  text(b, '★'.repeat(stars)+'☆'.repeat(3-stars), 0, 0.75, {width:3, height:0.55, size:0.42, color:'#ffc857'});
+  const b = board('РЕЗУЛЬТАТ', true);
+  text(b, '★'.repeat(stars)+'☆'.repeat(3-stars), 0, 0.75, {width:3, height:0.55, size:0.42, color:'#ffc857', glow:true});
   text(b, `${rank}: ${state.score} из ${state.max} (${percent}%)`, 0, 0.3, {width:4.4, height:0.35, size:0.19});
   text(b, state.mistakes.size ? 'Стоит повторить: '+[...state.mistakes].join(', ') : 'Ни одной ошибки!',
     0, -0.28, {width:4.4, height:0.65, size:0.14, color:'#9dffca'});
+  say(`Ваше звание: ${rank}. ${percent} процентов.`);
+  if (stars === 3) burst(b, '#62eaff', 120, 1.6);
   const again = state.level, campaign = state.campaign;
   button(b, 'Сыграть ещё раз', 0, -1.0, 2.8, 0.4, () => startLevel(campaign?0:again,campaign), {bg:'#176f8f'});
 }
@@ -297,42 +540,52 @@ function explore() {
   clearUI();
   state.exploring = true;
   const total = Object.keys(INFO).length;
+  const how = inVR() ? 'Наведите луч на светящийся объект и нажмите курок.' : 'Нажимайте на светящиеся объекты.';
   const bar = el('a-entity', {position:'0 3.6 -2.2'}, ui);
-  text(bar, `Нажимайте на светящиеся объекты. Изучено ${state.visited.size} из ${total}. Очки: ${state.score}`,
+  text(bar, `${how} Изучено ${state.visited.size} из ${total}. Очки: ${state.score}`,
     -0.35, 0, {width:3.8, height:0.42, size:0.13, bg:'rgba(7,23,45,0.95)', border:'#2a6f9e'});
   button(bar, 'Меню', 1.95, 0, 0.65, 0.3, menu, {size:0.12});
 }
 function showInfo(key) {
   if (!state || !state.exploring) return;
   const item = INFO[key];
-  if (!state.visited.has(key)) { state.visited.add(key); award(10,true); beep(true); }
+  if (!state.visited.has(key)) {
+    state.visited.add(key); award(10,true); beep(true);
+    markVisited(key);
+  }
   explore();
   state.exploring = false;                 // пока карточка открыта, экспонаты не нажимаются
   const card = el('a-entity', {position:'0 1.7 -1.7'}, ui);
-  text(card, '', 0, 0, {width:3.6, height:2.1, bg:'rgba(7,23,45,0.98)', border:'#62eaff'}, 0);
-  text(card, item.title, 0, 0.78, {width:3.3, height:0.35, size:0.19, color:'#62eaff'});
+  popIn(card);
+  text(card, '', 0, 0, {width:3.6, height:2.1, bg:'rgba(7,23,45,0.97)', border:'#62eaff'}, 0);
+  text(card, item.title, 0, 0.78, {width:3.3, height:0.35, size:0.19, color:'#62eaff', glow:true});
   text(card, item.text, 0, 0.07, {width:3.3, height:1.05, size:0.14});
+  say(item.title.toLowerCase() + '. ' + item.text);
   const done = state.visited.size === Object.keys(INFO).length;
-  button(card, done ? 'Завершить миссию' : 'Понятно', 0, -0.75, 1.9, 0.36,
-    () => done ? levelDone('Вы изучили все экспонаты. Теперь применим знания на практике!') : explore());
+  button(card, done ? 'Завершить миссию' : 'Понятно', 0, -0.75, 1.9, 0.36, () => {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    done ? levelDone('Вы изучили все экспонаты. Теперь применим знания на практике!') : explore();
+  });
 }
 
 /* ---------- Миссии 2 и 4: сборка цепи ---------- */
 function assemble(cfg) {
   const template = Array.from({length:cfg.length}, () => rand(['A','T','G','C']));
-  let index = 0, firstTry = true, message = cfg.rule, messageColor = '#d9eaff';
+  let index = 0, firstTry = true, message = cfg.rule, messageColor = '#d9eaff', first = true;
 
   function draw() {
-    const b = board(cfg.title);
+    const b = board(cfg.title, first); first = false;
     const step = 0.52, x0 = -step*(cfg.length-1)/2;
     text(b, cfg.topName, 0, 0.94, {width:4, height:0.22, size:0.12, color:'#9fc4e8'});
     template.forEach((base,i) => {
       const x = x0+i*step, built = i<index ? cfg.pair[base] : (i===index ? '?' : '');
       text(b, base, x, 0.62, {width:0.45, height:0.38, size:0.24, color:'#06101f', bg:COLORS[base]});
       if (i<index) text(b, '│', x, 0.34, {width:0.2, height:0.18, size:0.13});
-      text(b, built, x, 0.07, {width:0.45, height:0.38, size:0.24,
+      const cell = text(b, built, x, 0.07, {width:0.45, height:0.38, size:0.24,
         color: i<index ? '#06101f' : '#ffffff',
         bg: i<index ? COLORS[built] : '#122846', border: i===index ? '#ffc857' : ''});
+      if (i===index) cell.setAttribute('animation__blink',
+        {property:'scale', from:'1 1 1', to:'1.1 1.1 1', dir:'alternate', dur:600, loop:true});
     });
     text(b, cfg.bottomName, 0, -0.22, {width:4, height:0.22, size:0.12, color:'#9fc4e8'});
     text(b, message, 0, -0.62, {width:4.6, height:0.48, size:0.14, color:messageColor});
@@ -359,6 +612,7 @@ function assemble(cfg) {
     }
     draw();
   }
+  say(cfg.rule);
   draw();
 }
 
@@ -391,10 +645,10 @@ function mutation() {
     const bottom = top.map(base => DNA_PAIR[base]);
     const bad = Math.floor(Math.random()*top.length);
     bottom[bad] = rand(['A','T','G','C'].filter(base => base !== DNA_PAIR[top[bad]]));
-    let firstTry = true, solved = false;
+    let firstTry = true, solved = false, first = true;
 
     function draw(message, color='#d9eaff') {
-      const b = board(`ОХОТА ЗА МУТАЦИЕЙ ${round+1}/${rounds}`);
+      const b = board(`ОХОТА ЗА МУТАЦИЕЙ ${round+1}/${rounds}`, first); first = false;
       top.forEach((base,i) => {
         const x = -1.8+i*0.6;
         const pick = button(b, '', x, 0.27, 0.54, 1.25, () => choose(i),
@@ -420,6 +674,7 @@ function mutation() {
     }
     draw('Одна пара оснований неправильная. Нажмите на неё.');
   }
+  say('Одна пара оснований неправильная. Найдите её.');
   nextRound();
 }
 
@@ -431,10 +686,10 @@ function quiz() {
   function ask() {
     const [question, options, why, topic] = questions[index];
     const right = options[0], order = shuffle(options);
-    let chosen = null;
+    let chosen = null, first = true;
 
     function draw() {
-      const b = board(`ЭКЗАМЕН ${index+1}/${questions.length}`);
+      const b = board(`ЭКЗАМЕН ${index+1}/${questions.length}`, first); first = false;
       text(b, question, 0, 0.8, {width:4.6, height:0.46, size:0.17});
       order.forEach((option,i) => {
         const bg = !chosen ? '#1b3a6b' : option===right ? '#17734a' : option===chosen ? '#8f2748' : '#1b3a6b';
@@ -444,6 +699,7 @@ function quiz() {
           const ok = option===right;
           award(10,ok); beep(ok);
           if (!ok) state.mistakes.add(topic);
+          say(why);
           draw();
         }, {bg});
       });
@@ -454,33 +710,43 @@ function quiz() {
         index < questions.length ? ask() : levelDone('Экзамен сдан. Посмотрим, что у вас получилось!');
       }, {bg:'#176f8f'});
     }
+    say(question);
     draw();
   }
   ask();
 }
 
-/* ---------- Лаборатория ---------- */
-function buildDNA() {
-  const dna = $('#dna-model'), steps = 30, radius = 1, height = 4.6;
-  const cycle = ['A','G','T','C','G','A','C','T'];
-  const sphere = new THREE.SphereGeometry(1,14,10), rod = new THREE.CylinderGeometry(1,1,1,8);
-  const materials = {};
-  const material = color => materials[color] ||
-    (materials[color] = new THREE.MeshStandardMaterial({color, emissive:color, emissiveIntensity:0.3}));
+/* =========================================================
+   Лаборатория
+   ========================================================= */
+function glowSprite(color, scale, opacity) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.35,'rgba(255,255,255,0.35)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0,0,128,128);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map:new THREE.CanvasTexture(c), color, transparent:true, opacity,
+    blending:THREE.AdditiveBlending, depthWrite:false, fog:false
+  }));
+  sprite.scale.set(scale, scale, 1);
+  return sprite;
+}
 
-  function atom(p,color,r) {
-    const mesh = new THREE.Mesh(sphere, material(color));
-    mesh.position.copy(p); mesh.scale.setScalar(r);
-    dna.object3D.add(mesh);
-  }
-  function bond(a,b,color,r) {
-    const dir = new THREE.Vector3().subVectors(b,a);
-    const mesh = new THREE.Mesh(rod, material(color));
-    mesh.position.copy(a).add(b).multiplyScalar(0.5);
-    mesh.scale.set(r, dir.length(), r);
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.normalize());
-    dna.object3D.add(mesh);
-  }
+/* Двойная спираль: инстансинг — несколько вызовов отрисовки вместо ~180 (важно для Quest) */
+function buildDNA() {
+  const dna = $('#dna-model').object3D, steps = 30, radius = 1, height = 4.6;
+  const cycle = ['A','G','T','C','G','A','C','T'];
+  const groups = {};
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), up = new THREE.Vector3(0,1,0);
+  const add = (geo, color) => (groups[geo+color] ||= {geo, color, list:[]}).list.push(m.clone());
+
+  const atom = (p,color,r) => { m.compose(p, q.identity(), s.setScalar(r)); add('s',color); };
+  const bond = (a,b,color,r) => {
+    const dir = b.clone().sub(a), len = dir.length();
+    q.setFromUnitVectors(up, dir.normalize());
+    m.compose(a.clone().add(b).multiplyScalar(0.5), q, s.set(r,len,r));
+    add('c',color);
+  };
   const point = (i,shift) => {
     const angle = i/10*Math.PI*2 + shift;               // 10 пар на виток
     return new THREE.Vector3(Math.cos(angle)*radius, i/steps*height-height/2, -Math.sin(angle)*radius);
@@ -489,83 +755,255 @@ function buildDNA() {
     const a = point(i,0), b = point(i,Math.PI*0.8);      // большая и малая бороздки
     const mid = a.clone().add(b).multiplyScalar(0.5);
     const base = cycle[i%cycle.length];
-    atom(a,'#dcecff',0.1); atom(b,'#7f9bc4',0.1);
-    bond(a,mid,COLORS[base],0.045); bond(mid,b,COLORS[DNA_PAIR[base]],0.045);
+    atom(a,'#dcecff',0.11); atom(b,'#7f9bc4',0.11);
+    bond(a,mid,COLORS[base],0.05); bond(mid,b,COLORS[DNA_PAIR[base]],0.05);
     if (i<steps) {
-      bond(a,point(i+1,0),'#dcecff',0.04);
-      bond(b,point(i+1,Math.PI*0.8),'#7f9bc4',0.04);
+      bond(a,point(i+1,0),'#dcecff',0.045);
+      bond(b,point(i+1,Math.PI*0.8),'#7f9bc4',0.045);
     }
   }
+  const geos = { s:new THREE.SphereGeometry(1,16,12), c:new THREE.CylinderGeometry(1,1,1,10) };
+  for (const g of Object.values(groups)) {
+    const mesh = new THREE.InstancedMesh(geos[g.geo], new THREE.MeshStandardMaterial({
+      color:g.color, emissive:g.color, emissiveIntensity:0.4, roughness:0.3, metalness:0.25
+    }), g.list.length);
+    g.list.forEach((mx,i) => mesh.setMatrixAt(i,mx));
+    mesh.instanceMatrix.needsUpdate = true;
+    dna.add(mesh);
+  }
+  // свечение вокруг молекулы
+  const halo = glowSprite('#2a8cff', 7, 0.35);
+  halo.scale.set(5, 8, 1);
+  dna.add(halo);
+  // «сканер», бегающий вдоль спирали
+  scanner = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.02, 8, 96),
+    new THREE.MeshBasicMaterial({color:'#9ff4ff', transparent:true, opacity:0.85, fog:false}));
+  scanner.rotation.x = Math.PI/2;
+  scanner.add(glowSprite('#62eaff', 3.5, 0.25));
+  dna.add(scanner);
+}
+
+/* Значки «изучено» над экспонатами */
+const exhibitNodes = {};
+function markVisited(key) {
+  const entry = exhibitNodes[key];
+  if (!entry || entry.badge) return;
+  const [x,y] = entry.offset;
+  entry.badge = text(entry.node, '✓ изучено', x, y, {width:1.1, height:0.28, size:0.13, color:'#06101f', bg:'#76f0ad'}, 0.3);
+  popIn(entry.badge);
+  burst(entry.node, '#76f0ad', 50, 1.1);
 }
 
 function buildExhibits() {
   const root = $('#exhibits');
-  const exhibit = (key,node) => { node.classList.add('clickable'); onClick(node, () => showInfo(key)); };
-  const glow = (color) => `color:${color};emissive:${color};emissiveIntensity:0.6`;
+  const exhibit = (key, node, offset) => {
+    node.classList.add('clickable');
+    exhibitNodes[key] = {node, offset};
+    onClick(node, () => showInfo(key));
+    // подсветка при наведении
+    node.addEventListener('mouseenter', e => {
+      node.object3D.scale.multiplyScalar(1.08);
+      if (e.detail && e.detail.cursorEl) pulse(e.detail.cursorEl, 0.15, 15);
+    });
+    node.addEventListener('mouseleave', () => node.object3D.scale.divideScalar(1.08));
+  };
+  const glow = color => `color:${color};emissive:${color};emissiveIntensity:0.6;roughness:0.3;metalness:0.2`;
+
+  // Голографический постамент: подставка на полу и луч света вверх до экспоната.
+  function pedestal(x, y, z, color) {
+    const p = el('a-entity', {position:`${x} 0 ${z}`}, root);
+    el('a-cylinder', {position:`0 ${y/2} 0`, radius:0.3, height:y, 'open-ended':true, 'segments-radial':24,
+      material:`color:${color};opacity:0.10;transparent:true;side:double;depthWrite:false;blending:additive;shader:flat`}, p);
+    el('a-cylinder', {position:'0 0.04 0', radius:0.5, height:0.1, 'segments-radial':32,
+      material:'color:#13284d;metalness:0.7;roughness:0.3'}, p);
+    el('a-torus', {position:'0 0.1 0', rotation:'-90 0 0', radius:0.46, 'radius-tubular':0.018,
+      'segments-tubular':48, material:glow(color)}, p);
+  }
 
   // Клетка и ядро. Внешняя сфера не кликается, чтобы не загораживать ядро.
+  pedestal(-4.6, 1.3, -6, '#54dfff');
   const cell = el('a-entity', {position:'-4.6 2.45 -6'}, root);
-  el('a-sphere', {radius:1, material:'color:#42bde8;opacity:0.2;transparent:true;depthWrite:false'}, cell);
-  el('a-torus', {radius:1, 'radius-tubular':0.045, material:glow('#54dfff')}, cell);
-  exhibit('nucleus', el('a-sphere', {radius:0.42, material:glow('#a77aff')}, cell));
-  exhibit('cell', text(cell, 'КЛЕТКА', 0, -1.35, {width:1.5, height:0.38, size:0.2, bg:'#123a5c', border:'#54dfff'}));
+  el('a-sphere', {radius:1, 'segments-width':32, 'segments-height':24,
+    material:'color:#42bde8;opacity:0.18;transparent:true;depthWrite:false;metalness:0.3;roughness:0.1'}, cell);
+  el('a-torus', {radius:1, 'radius-tubular':0.04, 'segments-tubular':64, material:glow('#54dfff'),
+    animation:'property:rotation;to:0 360 0;dur:9000;easing:linear;loop:true'}, cell);
+  // митохондрии и рибосомы для «живости» клетки
+  [[0.55,-0.3,0.2],[-0.5,0.35,-0.25],[0.2,0.55,-0.4]].forEach(([x,y,z],i) =>
+    el('a-sphere', {position:`${x} ${y} ${z}`, radius:0.09, scale:'1.8 0.8 0.8', rotation:`0 0 ${i*50}`,
+      material:glow('#ff9d5c')}, cell));
+  for (let i=0;i<14;i++) {
+    const v = new THREE.Vector3().randomDirection().multiplyScalar(0.55+Math.random()*0.35);
+    el('a-sphere', {position:`${v.x} ${v.y} ${v.z}`, radius:0.025, 'segments-width':6, 'segments-height':4,
+      material:'color:#ffe28a;emissive:#ffe28a;emissiveIntensity:0.8'}, cell);
+  }
+  const nucleus = el('a-sphere', {radius:0.42, material:glow('#a77aff'),
+    animation:'property:material.emissiveIntensity;from:0.4;to:0.9;dir:alternate;dur:1500;loop:true'}, cell);
+  exhibit('nucleus', nucleus, [0.75, 0.35]);
+  exhibit('cell', text(cell, 'КЛЕТКА', 0, -1.35, {width:1.5, height:0.38, size:0.2, bg:'#123a5c', border:'#54dfff'}), [0, 0.38]);
   text(cell, 'ядро', 0, 0.62, {width:0.8, height:0.25, size:0.15}, 0.5);
 
   // Хромосома.
-  const chromosome = el('a-entity', {position:'4.6 2.45 -6'}, root);
+  pedestal(4.6, 1.3, -6, '#a77aff');
+  const chromosome = el('a-entity', {position:'4.6 2.45 -6',
+    animation:'property:position;to:4.6 2.6 -6;dir:alternate;dur:2200;easing:easeInOutSine;loop:true'}, root);
   [[-0.3,0.43,35,'#ff6eaa'],[0.3,0.43,-35,'#a77aff'],[-0.3,-0.43,-35,'#ff6eaa'],[0.3,-0.43,35,'#a77aff']]
-    .forEach(([x,y,angle,color]) => el('a-cylinder',
-      {position:`${x} ${y} 0`, rotation:`0 0 ${angle}`, radius:0.14, height:1.05, material:glow(color)}, chromosome));
-  el('a-sphere', {radius:0.2, color:'#f5c7ff'}, chromosome);
+    .forEach(([x,y,angle,color]) => {
+      const arm = el('a-entity', {position:`${x} ${y} 0`, rotation:`0 0 ${angle}`}, chromosome);
+      el('a-cylinder', {radius:0.14, height:0.8, 'segments-radial':16, material:glow(color)}, arm);
+      el('a-sphere', {position:'0 0.4 0', radius:0.14, material:glow(color)}, arm);
+      el('a-sphere', {position:'0 -0.4 0', radius:0.14, material:glow(color)}, arm);
+      // поперечные полосы, как на окрашенной хромосоме
+      [-0.2,0.05,0.25].forEach(by => el('a-cylinder', {position:`0 ${by} 0`, radius:0.147, height:0.05,
+        'segments-radial':16, material:'color:#2a1450;emissive:#2a1450'}, arm));
+    });
+  el('a-sphere', {radius:0.2, material:'color:#f5c7ff;emissive:#f5c7ff;emissiveIntensity:0.5'}, chromosome);
   text(chromosome, 'ХРОМОСОМА', 0, -1.35, {width:1.9, height:0.38, size:0.2, bg:'#2d2260', border:'#a77aff'});
-  exhibit('chromosome', chromosome);
+  exhibit('chromosome', chromosome, [0, 1.25]);
 
-  [['dna','ДВОЙНАЯ СПИРАЛЬ','-2.4 2.8 -3.6','#62eaff'],
-   ['gene','ГЕНЫ','2.4 2.8 -3.6','#76f0ad'],
-   ['bases','ОСНОВАНИЯ','-2 0.45 -3','#ff77ac'],
-   ['function','ФУНКЦИИ ДНК','2 0.45 -3','#b58aff']].forEach(([key,name,position,color]) => {
-    const station = el('a-entity', {position}, root);
+  [['dna','ДВОЙНАЯ СПИРАЛЬ',-2.4,2.8,-3.6,'#62eaff'],
+   ['gene','ГЕНЫ',2.4,2.8,-3.6,'#76f0ad'],
+   ['bases','ОСНОВАНИЯ',-2,0.75,-3,'#ff77ac'],
+   ['function','ФУНКЦИИ ДНК',2,0.75,-3,'#b58aff']].forEach(([key,name,x,y,z,color]) => {
+    pedestal(x, y-0.3, z, color);
+    const station = el('a-entity', {position:`${x} ${y} ${z}`}, root);
     el('a-sphere', {radius:0.24, material:glow(color),
       animation:'property:scale;to:1.2 1.2 1.2;dir:alternate;dur:1200;loop:true'}, station);
-    text(station, name, 0, 0.5, {width:1.8, height:0.32, size:0.16, bg:'#07172d', border:color});
-    exhibit(key, station);
+    el('a-torus', {radius:0.36, 'radius-tubular':0.012, 'segments-tubular':48, material:glow(color),
+      animation:'property:rotation;to:360 180 0;dur:6000;easing:linear;loop:true'}, station);
+    text(station, name, 0, 0.55, {width:1.8, height:0.32, size:0.16, bg:'#07172d', border:color});
+    exhibit(key, station, [0, 0.9]);
   });
 }
 
-function buildStars() {
-  const points = [];
-  for (let i=0;i<400;i++)
-    points.push(new THREE.Vector3((Math.random()-0.5)*50, Math.random()*20-1, -Math.random()*30-8));
-  $('#stars').object3D.add(new THREE.Points(
-    new THREE.BufferGeometry().setFromPoints(points),
-    new THREE.PointsMaterial({color:'#8bdfff', size:0.07})));
+/* Космос: градиентное небо, туманности, звёзды со всех сторон, парящие частицы */
+function buildSpace() {
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), new THREE.ShaderMaterial({
+    side:THREE.BackSide, depthWrite:false, fog:false,
+    uniforms:{
+      top:{value:new THREE.Color('#0d2150')}, mid:{value:new THREE.Color('#06112b')}, bottom:{value:new THREE.Color('#010309')}
+    },
+    vertexShader:`varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP;
+      void main(){ float h = vP.y;
+        vec3 c = h > 0.0 ? mix(mid, top, smoothstep(0.0, 0.8, h)) : mix(mid, bottom, smoothstep(0.0, -0.4, h));
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`
+  }));
+  sky.renderOrder = -1;
+  scene.object3D.add(sky);
+
+  [['#1f6dff',-28,14,-45,45,0.35],['#b04dff',32,8,-40,38,0.3],['#00c2d9',0,24,-55,50,0.22],['#ff4d8d',-35,6,30,40,0.2]]
+    .forEach(([color,x,y,z,size,opacity]) => {
+      const s = glowSprite(color, size, opacity);
+      s.position.set(x,y,z);
+      scene.object3D.add(s);
+    });
+
+  const stars = [];
+  for (let i=0;i<900;i++) {
+    const v = new THREE.Vector3().randomDirection();
+    if (v.y < -0.15) v.y = -v.y*0.3;
+    stars.push(v.multiplyScalar(45+Math.random()*15));
+  }
+  scene.object3D.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(stars),
+    new THREE.PointsMaterial({color:'#bfeaff', size:0.35, map:dotTexture(), transparent:true,
+      depthWrite:false, blending:THREE.AdditiveBlending, fog:false})));
+
+  const count = 260, pos = new Float32Array(count*3);
+  for (let i=0;i<count;i++) pos.set([(Math.random()-0.5)*22, Math.random()*6, -7+(Math.random()-0.5)*22], i*3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  motes = new THREE.Points(geo, new THREE.PointsMaterial({color:'#62eaff', size:0.06, map:dotTexture(),
+    transparent:true, opacity:0.7, depthWrite:false, blending:THREE.AdditiveBlending}));
+  motes.frustumCulled = false;
+  scene.object3D.add(motes);
+}
+
+/* Светящаяся шестиугольная сетка на полу */
+function buildFloor() {
+  const size = 1024, c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d'), s = 34, h = s*Math.sqrt(3);
+  g.strokeStyle = 'rgba(98,234,255,0.6)'; g.lineWidth = 2;
+  const hex = (cx,cy) => {
+    g.beginPath();
+    for (let i=0;i<6;i++) { const a = Math.PI/3*i; g[i?'lineTo':'moveTo'](cx+s*Math.cos(a), cy+s*Math.sin(a)); }
+    g.closePath(); g.stroke();
+  };
+  for (let y=-h; y<size+h; y+=h)
+    for (let x=-s*3; x<size+s*3; x+=s*3) { hex(x,y); hex(x+s*1.5, y+h/2); }
+  g.globalCompositeOperation = 'destination-in';
+  const fade = g.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+  fade.addColorStop(0,'rgba(0,0,0,0.25)'); fade.addColorStop(0.6,'rgba(0,0,0,1)'); fade.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle = fade; g.fillRect(0,0,size,size);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAnisotropy();
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(12.9, 96), new THREE.MeshBasicMaterial({
+    map:tex, transparent:true, opacity:0.45, blending:THREE.AdditiveBlending, depthWrite:false
+  }));
+  floor.rotation.x = -Math.PI/2;
+  floor.position.set(0, -0.028, -7);
+  scene.object3D.add(floor);
 }
 
 // На узком (вертикальном) экране камера отодвигается, чтобы панель помещалась целиком.
 function fitCamera() {
+  const rig = $('#rig').object3D;
   const aspect = window.innerWidth/window.innerHeight;
   const distance = Math.max(3.7, 2.65/(Math.tan(THREE.MathUtils.degToRad(40))*aspect));
-  $('#rig').object3D.position.z = scene.is('vr-mode') ? 1.5 : distance-2.2;
+  rig.position.set(0, 0, inVR() ? 1.5 : distance-2.2);
+  rig.rotation.set(0, 0, 0);
+}
+
+function hideIntro() {
+  const intro = $('#intro');
+  if (intro.style.display === 'none') return;
+  intro.style.display = 'none';
+  sound('click');
+  menu();
 }
 
 let gaze;
 function init() {
-  buildDNA(); buildExhibits(); buildStars(); fitCamera();
-  window.addEventListener('resize', fitCamera);
+  buildSpace(); buildFloor(); buildDNA(); buildExhibits(); fitCamera();
+  scene.setAttribute('fx', '');
+  $('#rig').setAttribute('vr-locomotion', '');
+  ui.setAttribute('ui-follow', '');
+  window.addEventListener('resize', () => { if (!inVR()) fitCamera(); });
+
+  // Луч меняет цвет, когда наведён на объект; grip возвращает панель перед глазами.
+  ['#hand-left','#hand-right'].forEach(id => {
+    const hand = $(id);
+    hand.addEventListener('raycaster-intersection', () => hand.setAttribute('line', 'color', '#ffc857'));
+    hand.addEventListener('raycaster-intersection-cleared', () => hand.setAttribute('line', 'color', '#62eaff'));
+    hand.addEventListener('gripdown', () => { if (inVR()) ui.components['ui-follow'].recenter(); });
+  });
+
   scene.addEventListener('enter-vr', () => {
+    hideIntro();                              // если в VR вошли кнопкой A-Frame, сразу показываем меню
     fitCamera();
+    setTimeout(() => ui.components['ui-follow'].recenter(), 400);   // ждём первую позу шлема
+    if (state && state.exploring) explore();  // обновить подсказку для VR
     // Телефон в картонных очках: выбор взглядом.
     if (AFRAME.utils.device.isMobile() && !AFRAME.utils.device.isMobileVR())
-      gaze = el('a-cursor', {fuse:true, 'fuse-timeout':1500, raycaster:'objects:.clickable;far:30'}, $('a-camera'));
+      gaze = el('a-cursor', {fuse:true, 'fuse-timeout':1500, raycaster:'objects:.clickable;far:30',
+        material:'color:#62eaff;shader:flat'}, $('a-camera'));
   });
   scene.addEventListener('exit-vr', () => {
+    ui.components['ui-follow'].reset();
     fitCamera();
     if (gaze) { gaze.remove(); gaze = null; }
   });
-  $('#start').addEventListener('click', () => {
-    $('#intro').style.display = 'none';
-    menu();
-  });
+
+  $('#start').addEventListener('click', hideIntro);
+  $('#start-vr').addEventListener('click', () => { hideIntro(); scene.enterVR(); });
+  if (navigator.xr && navigator.xr.isSessionSupported)
+    navigator.xr.isSessionSupported('immersive-vr')
+      .then(ok => { if (ok) $('#start-vr').style.display = 'inline-block'; })
+      .catch(() => {});
 }
 scene.hasLoaded ? init() : scene.addEventListener('loaded', init);
 </script>
