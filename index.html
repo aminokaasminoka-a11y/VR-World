@@ -3,134 +3,157 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VR-игра — Тайны ДНК</title>
+  <title>ДНК-экспедиция — VR-игра</title>
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <style>
-    html, body { margin:0; width:100%; height:100%; overflow:hidden; font-family:Arial,sans-serif; background:#030817; }
+    html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#07030f; font-family:Arial, sans-serif; }
     #intro {
-      position:fixed; z-index:10; inset:0; display:flex; overflow:auto;
-      padding:24px; box-sizing:border-box; color:#effaff; text-align:center;
-      background:radial-gradient(circle at center,rgba(18,54,91,.97),rgba(3,9,25,.99));
+      position:fixed; inset:0; z-index:10; display:flex; overflow:auto; padding:24px; box-sizing:border-box;
+      color:#f3e8ff; text-align:center;
+      background:radial-gradient(ellipse at 50% 30%, rgba(80,30,140,.97), rgba(7,3,15,.99) 70%);
     }
-    #intro .content { max-width:680px; margin:auto; }
-    #intro h1 { color:#62eaff; font-size:clamp(28px,5vw,48px); margin:0 0 14px; text-shadow:0 0 18px #1bbddc; }
-    #intro p, #intro li { line-height:1.6; color:#d3e7f5; }
-    #intro ol { display:inline-block; text-align:left; margin:0 0 8px; }
+    #intro .box { max-width:720px; margin:auto; }
+    #intro h1 {
+      margin:0 0 6px; font-size:clamp(30px,6vw,56px); letter-spacing:2px; color:#ffd6ff;
+      text-shadow:0 0 22px #ff5fd2, 0 0 4px #fff;
+    }
+    #intro .sub { color:#ff9be5; margin:0 0 18px; font-size:17px; }
+    #intro p, #intro li { line-height:1.55; color:#e5d6f7; }
+    #intro ol { display:inline-block; text-align:left; margin:0 0 10px; padding-left:22px; }
+    #intro .controls { font-size:14px; opacity:.85; }
     #intro button {
-      border:0; border-radius:30px; padding:14px 34px; margin:12px 6px 0;
-      background:linear-gradient(90deg,#16c9df,#657dff); color:white;
-      font-size:17px; font-weight:bold; cursor:pointer;
+      border:0; border-radius:30px; padding:14px 34px; margin:14px 6px 0; cursor:pointer;
+      font-size:17px; font-weight:bold; color:#fff;
+      background:linear-gradient(90deg,#b14bff,#ff5fa2); box-shadow:0 0 22px rgba(255,95,162,.5);
     }
-    #intro #start-vr { display:none; background:linear-gradient(90deg,#ff6d9e,#b58aff); }
-    .hint { font-size:14px; opacity:.8; }
+    #intro #play-vr { display:none; background:linear-gradient(90deg,#2fd3ff,#6b7bff); box-shadow:0 0 22px rgba(47,211,255,.5); }
   </style>
 </head>
 <body>
 
 <div id="intro">
-  <div class="content">
-    <h1>ТАЙНЫ ДНК</h1>
-    <p>Образовательная VR-игра. Пройдите пять миссий и получите звание генетика.</p>
+  <div class="box">
+    <h1>ДНК-ЭКСПЕДИЦИЯ</h1>
+    <p class="sub">Вы уменьшились до размера молекулы и попали в ядро живой клетки</p>
     <ol>
-      <li><b>Разведка</b> — изучите 7 экспонатов лаборатории</li>
-      <li><b>Конструктор</b> — достройте вторую цепь ДНК</li>
-      <li><b>Охота за мутацией</b> — найдите неверную пару</li>
-      <li><b>Транскрипция</b> — соберите молекулу РНК</li>
-      <li><b>Экзамен</b> — ответьте на 8 вопросов</li>
+      <li><b>Сборка нуклеотида</b> — соберите «кирпичик» ДНК и РНК из деталей</li>
+      <li><b>Застёжка ДНК</b> — достройте вторую цепь и посчитайте водородные связи</li>
+      <li><b>Репликация на скорость</b> — 45 секунд, серии дают бонус</li>
+      <li><b>Трансляция белка</b> — прочитайте кодоны и соберите белок</li>
+      <li><b>Экзамен генетика</b> — 10 вопросов</li>
     </ol>
-    <p class="hint">
-      <b>Компьютер / телефон:</b> выбор — мышью или пальцем, осмотр — перетаскивание, движение — WASD.<br>
-      <b>VR-очки:</b> луч и курок — выбор, левый стик — ходьба, правый стик — поворот,
-      боковая кнопка (grip) — вернуть панель перед собой.
+    <p class="controls">
+      <b>Компьютер:</b> выбор — мышью, осмотр — перетаскивание, ходьба — WASD.<br>
+      <b>VR-очки:</b> луч + курок — выбор, левый стик — ходьба, правый стик — поворот,
+      боковая кнопка (grip) — вернуть рабочую зону перед собой.<br>
+      <b>Телефон в картонных очках:</b> задержите взгляд на кнопке.
     </p>
-    <button id="start">Играть</button>
-    <button id="start-vr">Играть в VR-очках</button>
+    <button id="play">Начать</button>
+    <button id="play-vr">Играть в VR-очках</button>
   </div>
 </div>
 
-<a-scene background="color:#030817"
-  fog="type:exponential;color:#050c22;density:0.028"
+<a-scene background="color:#07030f"
+  fog="type:exponential;color:#12061f;density:0.025"
   renderer="antialias:true;colorManagement:true;highRefreshRate:true;foveationLevel:1;maxCanvasWidth:1920;maxCanvasHeight:1920"
   cursor="rayOrigin: mouse"
-  raycaster="objects: .clickable; far: 30"
-  webxr="optionalFeatures: local-floor">
+  raycaster="objects: .clickable; far: 20"
+  webxr="optionalFeatures: local-floor"
+  vr-mode-ui="enabled: true">
 
-  <a-entity light="type:ambient;color:#9bb9ff;intensity:1.3"></a-entity>
-  <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="2 5 3"></a-entity>
-  <a-entity light="type:point;color:#62eaff;intensity:2.2;distance:12;decay:1.5" position="0 1.2 -7"></a-entity>
+  <a-entity light="type:ambient;color:#c9b3ff;intensity:1.1"></a-entity>
+  <a-entity light="type:hemisphere;color:#ffb3f0;groundColor:#1a0b33;intensity:0.8"></a-entity>
+  <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="2 6 4"></a-entity>
+  <a-entity light="type:point;color:#ff5fd2;intensity:2;distance:14;decay:1.4" position="0 3 -8"></a-entity>
+  <a-entity light="type:point;color:#2fd3ff;intensity:1.4;distance:8;decay:1.4" position="0 2.5 -1"></a-entity>
 
-  <!-- Платформа -->
-  <a-cylinder position="0 -0.16 -7" radius="13" height="0.25" segments-radial="96"
-    material="color:#0b1630;metalness:0.6;roughness:0.35"></a-cylinder>
-  <a-torus position="0 -0.025 -7" rotation="-90 0 0" radius="9.8" radius-tubular="0.03" segments-radial="8" segments-tubular="128"
-    material="color:#1bbddc;emissive:#1bbddc;emissiveIntensity:1.4"
-    animation="property:material.emissiveIntensity;from:0.8;to:1.8;dir:alternate;dur:2400;loop:true"></a-torus>
-  <a-torus position="0 -0.02 -7" rotation="-90 0 0" radius="7.6" radius-tubular="0.02" segments-radial="8" segments-tubular="128"
-    material="color:#795cff;emissive:#795cff;emissiveIntensity:1.2"></a-torus>
-  <a-torus position="0 -0.015 -7" rotation="-90 0 0" radius="2.2" radius-tubular="0.04" segments-radial="8" segments-tubular="96"
-    material="color:#62eaff;emissive:#62eaff;emissiveIntensity:1.5"></a-torus>
+  <!-- Рабочая зона игры. В VR её «якорь» переносится перед игроком. -->
+  <a-entity id="anchor">
+    <a-entity id="stage" position="0 0 -2.6"></a-entity>
+  </a-entity>
 
-  <a-entity id="dna-model" position="0 2.6 -7"
-    animation="property:rotation;to:0 360 0;dur:30000;easing:linear;loop:true"></a-entity>
-
-  <a-entity id="exhibits"></a-entity>
-  <a-entity id="ui"></a-entity>
-
-  <a-entity id="rig" position="0 0 1.5">
-    <a-camera position="0 1.6 0" look-controls wasd-controls="acceleration:18"></a-camera>
-    <a-entity id="hand-left" laser-controls="hand:left" raycaster="objects:.clickable;far:30"
-      line="color:#62eaff;opacity:0.8"></a-entity>
-    <a-entity id="hand-right" laser-controls="hand:right" raycaster="objects:.clickable;far:30"
-      line="color:#62eaff;opacity:0.8"></a-entity>
+  <a-entity id="rig" position="0 0 1">
+    <a-camera position="0 1.6 0" look-controls wasd-controls="acceleration:16"></a-camera>
+    <a-entity id="hand-left" laser-controls="hand:left" raycaster="objects:.clickable;far:20"
+      line="color:#ff8ad8;opacity:0.85"></a-entity>
+    <a-entity id="hand-right" laser-controls="hand:right" raycaster="objects:.clickable;far:20"
+      line="color:#ff8ad8;opacity:0.85"></a-entity>
   </a-entity>
 </a-scene>
 
 <script>
-/* =========================================================
-   Надписи на кириллице
-   Стандартный шрифт a-text не содержит кириллицу,
-   поэтому текст рисуется на canvas и накладывается на плоскость.
-   ========================================================= */
+/* =====================================================================
+   ОБЩИЕ ПОМОЩНИКИ
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const scene = $('a-scene');
+const stageEl = $('#stage');
+const rand = list => list[Math.floor(Math.random()*list.length)];
+const shuffle = list => {
+  const a = [...list];
+  for (let i=a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
+  return a;
+};
+const inVR = () => scene.is('vr-mode');
+
+function el(tag, attrs, parent) {
+  const node = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+function cameraYaw(obj) {
+  const q = new THREE.Quaternion();
+  obj.getWorldQuaternion(q);
+  return new THREE.Euler().setFromQuaternion(q, 'YXZ').y;
+}
+function maxAnisotropy() {
+  try { return scene.renderer.capabilities.getMaxAnisotropy(); } catch (e) { return 4; }
+}
+const glowMat = (c, i=0.55) => `color:${c};emissive:${c};emissiveIntensity:${i};roughness:0.3;metalness:0.15`;
+
+/* =====================================================================
+   НАДПИСИ НА КИРИЛЛИЦЕ
+   Встроенный шрифт A-Frame не знает русских букв, поэтому текст
+   рисуется на canvas и натягивается на плоскость.
+   ===================================================================== */
 AFRAME.registerComponent('label', {
   schema: {
-    value:{type:'string'}, width:{default:2}, height:{default:0.4}, size:{default:0.16},
-    color:{default:'#ffffff'}, bg:{default:''}, border:{default:''}, align:{default:'center'},
-    glow:{default:false}
+    value:{default:''}, width:{default:1}, height:{default:0.3}, size:{default:0.12},
+    color:{default:'#ffffff'}, bg:{default:''}, border:{default:''},
+    align:{default:'center'}, glow:{default:false}
   },
   update() {
-    const d = this.data, k = 256;                      // пикселей на единицу сцены (чётче в шлеме)
+    const d = this.data, k = 256;
     const canvas = document.createElement('canvas');
-    canvas.width = Math.round(d.width*k);
-    canvas.height = Math.round(d.height*k);
-    const g = canvas.getContext('2d'), pad = 0.07*k, inset = 8;
+    canvas.width = Math.max(8, Math.round(d.width*k));
+    canvas.height = Math.max(8, Math.round(d.height*k));
+    const g = canvas.getContext('2d'), pad = 0.06*k, inset = 7;
 
     if (d.bg || d.border) {
+      const w = canvas.width-2*inset, h = canvas.height-2*inset, r = Math.min(30, h/3);
       g.beginPath();
-      const r = Math.min(28, canvas.height/3);
-      const w = canvas.width-2*inset, h = canvas.height-2*inset;
-      g.roundRect ? g.roundRect(inset,inset,w,h,r) : g.rect(inset,inset,w,h);
+      g.roundRect ? g.roundRect(inset, inset, w, h, r) : g.rect(inset, inset, w, h);
       if (d.bg) {
         g.fillStyle = d.bg; g.fill();
-        // лёгкий стеклянный блик сверху
-        const shine = g.createLinearGradient(0,0,0,canvas.height);
-        shine.addColorStop(0,'rgba(255,255,255,0.12)');
-        shine.addColorStop(0.5,'rgba(255,255,255,0)');
+        const shine = g.createLinearGradient(0, 0, 0, canvas.height);
+        shine.addColorStop(0, 'rgba(255,255,255,0.13)');
+        shine.addColorStop(0.45, 'rgba(255,255,255,0)');
         g.fillStyle = shine; g.fill();
       }
       if (d.border) {
-        g.shadowColor = d.border; g.shadowBlur = 14;
+        g.shadowColor = d.border; g.shadowBlur = 16;
         g.strokeStyle = d.border; g.lineWidth = 5; g.stroke();
         g.shadowBlur = 0;
       }
     }
 
-    // Перенос строк; если текст не помещается, шрифт уменьшается.
+    // Перенос по словам; если не влезает — уменьшаем шрифт.
     let px = d.size*k, lines;
     for (;;) {
       g.font = `bold ${px}px Arial, sans-serif`;
-      lines = [];
-      let fits = true;
-      for (const part of d.value.split('\n')) {
+      lines = []; let fits = true;
+      for (const part of String(d.value).split('\n')) {
         let line = '';
         for (const word of part.split(' ')) {
           const test = line ? line+' '+word : word;
@@ -140,748 +163,893 @@ AFRAME.registerComponent('label', {
         }
         lines.push(line);
       }
-      if ((fits && lines.length*px*1.3 <= canvas.height) || px <= 12) break;
+      if ((fits && lines.length*px*1.28 <= canvas.height-pad) || px <= 12) break;
       px -= 2;
     }
-    g.fillStyle = d.color;
-    g.textBaseline = 'middle';
-    g.textAlign = d.align;
-    if (d.glow) { g.shadowColor = d.color; g.shadowBlur = px*0.4; }
+    g.fillStyle = d.color; g.textBaseline = 'middle'; g.textAlign = d.align;
+    if (d.glow) { g.shadowColor = d.color; g.shadowBlur = px*0.45; }
     const x = d.align === 'left' ? pad : canvas.width/2;
-    const top = canvas.height/2 - (lines.length-1)*px*0.65;
-    lines.forEach((line,i) => g.fillText(line, x, top+i*px*1.3));
+    const top = canvas.height/2 - (lines.length-1)*px*0.64;
+    lines.forEach((line, i) => g.fillText(line, x, top + i*px*1.28));
 
     this.dispose();
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = maxAnisotropy();
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAnisotropy();
     this.el.setObject3D('mesh', new THREE.Mesh(
-      new THREE.PlaneGeometry(d.width,d.height),
-      new THREE.MeshBasicMaterial({map:texture, transparent:true, toneMapped:false, fog:false})
+      new THREE.PlaneGeometry(d.width, d.height),
+      new THREE.MeshBasicMaterial({ map:tex, transparent:true, toneMapped:false, fog:false, depthWrite:!!d.bg })
     ));
   },
   dispose() {
-    const mesh = this.el.getObject3D('mesh');
-    if (!mesh) return;
-    mesh.material.map.dispose(); mesh.material.dispose(); mesh.geometry.dispose();
+    const m = this.el.getObject3D('mesh');
+    if (!m) return;
+    m.material.map.dispose(); m.material.dispose(); m.geometry.dispose();
     this.el.removeObject3D('mesh');
   },
   remove() { this.dispose(); }
 });
 
-/* =========================================================
-   VR: передвижение стиками
-   Левый стик — ходьба по направлению взгляда, правый — поворот рывком на 30°
-   (рывок вместо плавного поворота меньше укачивает).
-   ========================================================= */
-AFRAME.registerComponent('vr-locomotion', {
-  schema: { speed:{default:2}, turn:{default:30} },
-  init() {
-    this.move = {x:0, y:0};
-    this.turnReady = true;
-    this.cam = this.el.querySelector('a-camera');
-    $('#hand-left').addEventListener('thumbstickmoved', e => { this.move.x = e.detail.x; this.move.y = e.detail.y; });
-    $('#hand-right').addEventListener('thumbstickmoved', e => {
-      const x = e.detail.x;
-      if (Math.abs(x) < 0.3) { this.turnReady = true; return; }
-      if (Math.abs(x) > 0.75 && this.turnReady) { this.turnReady = false; this.snap(x > 0 ? -1 : 1); }
-    });
-  },
-  snap(sign) {
-    // Поворачиваем вокруг головы игрока, а не вокруг центра rig.
-    const before = new THREE.Vector3(), after = new THREE.Vector3(), rig = this.el.object3D;
-    this.cam.object3D.getWorldPosition(before);
-    rig.rotation.y += sign*THREE.MathUtils.degToRad(this.data.turn);
-    rig.updateMatrixWorld(true);
-    this.cam.object3D.getWorldPosition(after);
-    rig.position.x += before.x-after.x;
-    rig.position.z += before.z-after.z;
-  },
-  tick(t, dt) {
-    const {x, y} = this.move;
-    if (Math.hypot(x,y) < 0.15 || !dt) return;
-    const yaw = cameraYaw(this.cam.object3D), s = this.data.speed*Math.min(dt,50)/1000;
-    const pos = this.el.object3D.position;
-    pos.x += (Math.cos(yaw)*x - Math.sin(yaw)*-y)*s;
-    pos.z += (-Math.sin(yaw)*x - Math.cos(yaw)*-y)*s;
-    // не даём уйти за край платформы
-    const dx = pos.x, dz = pos.z+7, r = Math.hypot(dx,dz), limit = 11;
-    if (r > limit) { pos.x = dx/r*limit; pos.z = dz/r*limit-7; }
-  }
-});
+const label = (parent, value, x, y, opts={}, z=0.01) =>
+  el('a-entity', { position:`${x} ${y} ${z}`, label:{ value:String(value), ...opts } }, parent);
+const panel = (parent, x, y, w, h, opts={}, z=0) =>
+  label(parent, '', x, y, { width:w, height:h, bg:'rgba(24,10,50,0.93)', border:'#b06cff', ...opts }, z);
 
-/* =========================================================
-   VR: панель «ленивого следования»
-   Если игрок отвернулся больше чем на ~50° или отошёл, панель плавно
-   возвращается перед ним. Кнопка grip — вернуть мгновенно.
-   ========================================================= */
-AFRAME.registerComponent('ui-follow', {
-  init() { this.yaw = 0; this.following = false; },
-  pose() {
-    const cam = $('a-camera').object3D, p = new THREE.Vector3();
-    cam.getWorldPosition(p);
-    return {p, yaw:cameraYaw(cam)};
-  },
-  target({p, yaw}) {
-    // Панель стоит в ~3.4 м от глаз, центр чуть выше уровня глаз.
-    return new THREE.Vector3(p.x - Math.sin(yaw)*1.2, Math.max(-0.5, p.y-1.75), p.z - Math.cos(yaw)*1.2);
-  },
-  recenter() {
-    const pose = this.pose(), o = this.el.object3D;
-    this.yaw = pose.yaw;
-    o.position.copy(this.target(pose));
-    o.rotation.set(0, pose.yaw, 0);
-    this.following = false;
-  },
-  reset() {
-    this.el.object3D.position.set(0,0,0);
-    this.el.object3D.rotation.set(0,0,0);
-    this.yaw = 0; this.following = false;
-  },
-  tick(t, dt) {
-    if (!this.el.sceneEl.is('vr-mode') || !dt) return;
-    const pose = this.pose(), target = this.target(pose), o = this.el.object3D;
-    const diff = Math.atan2(Math.sin(pose.yaw-this.yaw), Math.cos(pose.yaw-this.yaw));
-    if (!this.following && (Math.abs(diff) > 0.85 || o.position.distanceTo(target) > 1.2)) this.following = true;
-    if (!this.following) return;
-    const k = Math.min(1, Math.min(dt,50)/1000*3.5);
-    this.yaw += diff*k;
-    o.rotation.y = this.yaw;
-    o.position.lerp(target, k);
-    if (Math.abs(diff) < 0.03 && o.position.distanceTo(target) < 0.03) this.following = false;
-  }
-});
+/* =====================================================================
+   ВВОД: клики, наведение, вибрация контроллеров
+   ===================================================================== */
+function pulse(controller, strength, ms) {
+  try { controller.components['tracked-controls'].controller.gamepad.hapticActuators[0].pulse(strength, ms); }
+  catch (e) { /* у устройства нет вибрации */ }
+}
+let lastClick = 0;
+function makeClickable(node, action, hover=1.07) {
+  node.classList.add('clickable');
+  node.addEventListener('mouseenter', e => {
+    node.object3D.scale.setScalar(hover);
+    if (e.detail && e.detail.cursorEl) pulse(e.detail.cursorEl, 0.12, 12);
+  });
+  node.addEventListener('mouseleave', () => node.object3D.scale.setScalar(1));
+  node.addEventListener('click', e => {
+    if (!node.classList.contains('clickable')) return;
+    const now = performance.now();
+    if (now - lastClick < 280) return;          // два луча / двойной клик
+    lastClick = now;
+    if (e.detail && e.detail.cursorEl) pulse(e.detail.cursorEl, 0.6, 40);
+    sound('click');
+    action(node);
+  });
+}
+function disable(node) {
+  node.classList.remove('clickable');
+  node.object3D.scale.setScalar(1);
+}
+function button(parent, value, x, y, w, h, action, opts={}) {
+  const b = label(parent, value, x, y,
+    { width:w, height:h, size:0.13, bg:'#3a1d74', border:'#ff8ad8', ...opts }, 0.04);
+  makeClickable(b, action, 1.06);
+  return b;
+}
+function pop(node) {
+  node.setAttribute('animation__pop', { property:'scale', from:'0.85 0.85 0.85', to:'1 1 1', dur:280, easing:'easeOutBack' });
+}
+function shake(node) {
+  node.removeAttribute('animation__shake');
+  node.setAttribute('animation__shake', { property:'rotation', from:'0 0 22', to:'0 0 0', dur:450, easing:'easeOutElastic' });
+}
 
-/* =========================================================
-   Эффекты: частицы, сканер ДНК, искры при правильном ответе
-   ========================================================= */
-const bursts = [];
-let motes, scanner;
-AFRAME.registerComponent('fx', {
-  tick(t, dt) {
-    if (!dt) return;
-    dt = Math.min(dt,50)/1000;
-    if (motes) {
-      const a = motes.geometry.attributes.position.array;
-      for (let i=1;i<a.length;i+=3) { a[i] += dt*0.12; if (a[i] > 6) a[i] = 0; }
-      motes.geometry.attributes.position.needsUpdate = true;
-    }
-    if (scanner) scanner.position.y = Math.sin(t*0.0007)*2.2;
-    for (let i=bursts.length-1;i>=0;i--) {
-      const b = bursts[i], a = b.pts.geometry.attributes.position.array;
-      b.life += dt;
-      b.vel.forEach((v,j) => {
-        v.y -= 3*dt;
-        a[j*3] += v.x*dt; a[j*3+1] += v.y*dt; a[j*3+2] += v.z*dt;
-      });
-      b.pts.geometry.attributes.position.needsUpdate = true;
-      b.pts.material.opacity = Math.max(0, 1-b.life/1.1);
-      if (b.life > 1.1) {
-        b.pts.parent.remove(b.pts);
-        b.pts.geometry.dispose(); b.pts.material.dispose();
-        bursts.splice(i,1);
-      }
-    }
-  }
-});
+/* =====================================================================
+   ЗВУК И ОЗВУЧКА
+   ===================================================================== */
+let audio;
+function tone(freq, start, dur, type='sine', vol=0.08) {
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + start;
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function sound(kind) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    if (kind === 'click') tone(1000, 0, 0.04, 'triangle', 0.025);
+    if (kind === 'good')  { tone(587, 0, 0.12); tone(880, 0.08, 0.22); }
+    if (kind === 'bad')   tone(160, 0, 0.32, 'sawtooth', 0.045);
+    if (kind === 'tick')  tone(1400, 0, 0.03, 'square', 0.02);
+    if (kind === 'win')   [523, 659, 784, 1047, 1319].forEach((f,i) => tone(f, i*0.11, 0.4, 'triangle', 0.06));
+  } catch (e) {}
+}
 
-function burst(node, color='#ffc857', count=40, power=1) {
+let voiceOn = true;
+try { voiceOn = localStorage.getItem('dnaExpVoice') !== 'off'; } catch (e) {}
+function say(text) {
+  if (!voiceOn || !window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/[–—→×]/g, ', ').replace(/[«»★☆]/g, ''));
+    u.lang = 'ru-RU'; u.rate = 1.03;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function hush() { try { speechSynthesis.cancel(); } catch (e) {} }
+
+/* =====================================================================
+   ЭФФЕКТЫ: искры, вращение декораций, дрейф частиц
+   ===================================================================== */
+let dotTex;
+function dotTexture() {
+  if (dotTex) return dotTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  gr.addColorStop(0.3, 'rgba(255,255,255,0.75)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0,0,64,64);
+  return dotTex = new THREE.CanvasTexture(c);
+}
+function glowSprite(color, size, opacity) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({
+    map:dotTexture(), color, transparent:true, opacity,
+    blending:THREE.AdditiveBlending, depthWrite:false, fog:false
+  }));
+  s.scale.set(size, size, 1);
+  return s;
+}
+
+const FX = { bursts:[], spinners:[], motes:null, pulse:[] };
+function burst(node, color='#ffcf6e', count=36, power=1) {
   if (!node || !node.object3D) return;
-  const origin = new THREE.Vector3();
-  node.object3D.getWorldPosition(origin);
+  const o = new THREE.Vector3(); node.object3D.getWorldPosition(o);
   const pos = new Float32Array(count*3), vel = [];
-  for (let i=0;i<count;i++) {
-    pos.set([origin.x,origin.y,origin.z], i*3);
-    vel.push(new THREE.Vector3((Math.random()-0.5)*2.4*power, (Math.random()*2+0.4)*power, (Math.random()-0.5)*2.4*power));
+  for (let i=0; i<count; i++) {
+    pos.set([o.x, o.y, o.z], i*3);
+    vel.push(new THREE.Vector3((Math.random()-0.5)*2.4*power, (Math.random()*2+0.5)*power, (Math.random()-0.5)*2.4*power));
   }
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({
     color, size:0.07, map:dotTexture(), transparent:true, depthWrite:false,
     blending:THREE.AdditiveBlending, fog:false
   }));
   pts.frustumCulled = false;
   scene.object3D.add(pts);
-  bursts.push({pts, vel, life:0});
+  FX.bursts.push({ pts, vel, life:0 });
 }
 
-/* ---------- Данные ---------- */
-const COLORS = { A:'#28d9ff', T:'#ff6d9e', G:'#b58aff', C:'#76f0ad', U:'#ffc857' };
-const NAMES  = { A:'аденин', T:'тимин', G:'гуанин', C:'цитозин', U:'урацил' };
-const DNA_PAIR = { A:'T', T:'A', G:'C', C:'G' };
-const RNA_PAIR = { A:'U', T:'A', G:'C', C:'G' };   // основание ДНК → основание РНК
-
-const INFO = {
-  cell:{title:'КЛЕТКА', text:'Клетка — основная структурная и функциональная единица живых организмов. У человека ДНК находится в ядре, а небольшая её часть — в митохондриях. В зрелых эритроцитах ядра нет.'},
-  nucleus:{title:'ЯДРО КЛЕТКИ', text:'В ядре хранится основная часть наследственной информации. Оно окружено двойной ядерной оболочкой. Внутри находятся хромосомы из ДНК и белков.'},
-  chromosome:{title:'ХРОМОСОМА', text:'Хромосома — ДНК, плотно упакованная с белками (гистонами). В большинстве клеток тела человека 46 хромосом (23 пары), а в половых клетках — 23.'},
-  dna:{title:'ДВОЙНАЯ СПИРАЛЬ', text:'ДНК состоит из двух цепей нуклеотидов. Нуклеотид = фосфат + сахар дезоксирибоза + азотистое основание. Цепи направлены навстречу друг другу. На один виток приходится около 10 пар.'},
-  gene:{title:'ГЕН', text:'Ген — участок ДНК с инструкцией для создания белка или РНК. У человека около 20 000 генов, кодирующих белки.'},
-  bases:{title:'АЗОТИСТЫЕ ОСНОВАНИЯ', text:'Принцип комплементарности: аденин (A) соединяется с тимином (T) двумя водородными связями, гуанин (G) с цитозином (C) — тремя.'},
-  function:{title:'ФУНКЦИИ ДНК', text:'ДНК хранит и передаёт наследственную информацию. Транскрипция: по ДНК строится РНК. Трансляция: по РНК собирается белок. Три основания (триплет) кодируют одну аминокислоту.'}
-};
-
-const QUIZ = [
-  ['Что входит в состав нуклеотида ДНК?', ['Фосфат, дезоксирибоза, основание','Аминокислота, рибоза, основание','Фосфат, глюкоза, белок'], 'Нуклеотид ДНК: фосфат + дезоксирибоза + азотистое основание.', 'строение нуклеотида'],
-  ['Сколько водородных связей в паре G–C?', ['Три','Две','Одна'], 'В паре G–C три связи, в паре A–T две.', 'водородные связи'],
-  ['Сколько хромосом в обычной клетке тела человека?', ['46','23','92'], '46 хромосом, то есть 23 пары.', 'хромосомы человека'],
-  ['В ДНК 30% аденина. Сколько в ней гуанина?', ['20%','30%','70%'], 'A = T = 30%. На G и C остаётся 40%, значит G = 20%.', 'правило Чаргаффа'],
-  ['Какое основание есть в РНК вместо тимина?', ['Урацил','Гуанин','Аденин'], 'В РНК тимин заменён урацилом (U).', 'состав РНК'],
-  ['Что такое репликация?', ['Удвоение ДНК','Синтез белка','Синтез РНК по ДНК'], 'Репликация — удвоение ДНК перед делением клетки.', 'репликация'],
-  ['Из чего состоит каждая новая молекула ДНК после репликации?', ['Из старой и новой цепи','Из двух новых цепей','Из двух старых цепей'], 'Репликация полуконсервативна: одна цепь старая, одна новая.', 'репликация'],
-  ['Сколько оснований кодируют одну аминокислоту?', ['Три','Одно','Четыре'], 'Генетический код триплетный.', 'генетический код']
-];
-
-const LEVELS = ['Разведка','Конструктор ДНК','Охота за мутацией','Транскрипция','Экзамен'];
-
-/* ---------- Вспомогательные функции ---------- */
-const $ = s => document.querySelector(s);
-const scene = $('a-scene'), ui = $('#ui');
-const rand = list => list[Math.floor(Math.random()*list.length)];
-const shuffle = list => {
-  const a = [...list];
-  for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
-  return a;
-};
-const inVR = () => scene.is('vr-mode');
-
-function maxAnisotropy() {
-  try { return scene.renderer.capabilities.getMaxAnisotropy(); } catch (e) { return 4; }
-}
-function cameraYaw(object3D) {
-  const q = new THREE.Quaternion();
-  object3D.getWorldQuaternion(q);
-  return new THREE.Euler().setFromQuaternion(q,'YXZ').y;
-}
-
-let dotTex;
-function dotTexture() {            // мягкая круглая точка для звёзд и искр
-  if (dotTex) return dotTex;
-  const c = document.createElement('canvas'); c.width = c.height = 64;
-  const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32);
-  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.3,'rgba(255,255,255,0.8)'); gr.addColorStop(1,'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0,0,64,64);
-  return dotTex = new THREE.CanvasTexture(c);
-}
-
-function el(tag, attrs, parent) {
-  const node = document.createElement(tag);
-  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
-  parent.appendChild(node);
-  return node;
-}
-const text = (parent, value, x, y, options={}, z=0.02) =>
-  el('a-entity', {position:`${x} ${y} ${z}`, label:{value, ...options}}, parent);
-
-/* Вибрация контроллера */
-function pulse(controller, strength, ms) {
-  try {
-    const gp = controller.components['tracked-controls'].controller.gamepad;
-    gp.hapticActuators[0].pulse(strength, ms);
-  } catch (e) { /* нет вибрации — не страшно */ }
-}
-
-let lastClick = 0, lastClicked = null;
-function onClick(node, action) {
-  node.addEventListener('click', e => {
-    const now = performance.now();
-    if (now-lastClick < 300) return;        // защита от двойного срабатывания
-    lastClick = now;
-    lastClicked = node;
-    if (e.detail && e.detail.cursorEl) pulse(e.detail.cursorEl, 0.6, 45);
-    action();
-  });
-}
-function button(parent, value, x, y, w, h, action, options={}) {
-  const b = text(parent, value, x, y,
-    {width:w, height:h, size:0.15, bg:'#1b3a6b', border:'#62eaff', ...options}, 0.05);
-  b.classList.add('clickable');
-  b.addEventListener('mouseenter', e => {
-    b.object3D.scale.set(1.06,1.06,1);
-    b.object3D.position.z = 0.09;
-    if (e.detail && e.detail.cursorEl) pulse(e.detail.cursorEl, 0.15, 15);
-  });
-  b.addEventListener('mouseleave', () => { b.object3D.scale.set(1,1,1); b.object3D.position.z = 0.05; });
-  onClick(b, () => { sound('click'); action(); });
-  return b;
-}
-
-/* ---------- Звук ---------- */
-let audio;
-function tone(freq, start, dur, type='sine', vol=0.08) {
-  const osc = audio.createOscillator(), gain = audio.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, audio.currentTime+start);
-  gain.gain.setValueAtTime(0.0001, audio.currentTime+start);
-  gain.gain.exponentialRampToValueAtTime(vol, audio.currentTime+start+0.01);
-  gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime+start+dur);
-  osc.connect(gain).connect(audio.destination);
-  osc.start(audio.currentTime+start); osc.stop(audio.currentTime+start+dur+0.02);
-}
-function sound(kind) {
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    audio.resume();
-    if (kind === 'click') tone(900, 0, 0.05, 'triangle', 0.03);
-    if (kind === 'good') { tone(520, 0, 0.12); tone(780, 0.09, 0.2); }
-    if (kind === 'bad')  tone(170, 0, 0.3, 'sawtooth', 0.05);
-    if (kind === 'win')  [523,659,784,1047].forEach((f,i) => tone(f, i*0.12, 0.35, 'triangle', 0.07));
-  } catch (e) { /* звук не обязателен */ }
-}
-function beep(good) {
-  sound(good ? 'good' : 'bad');
-  if (good) burst(lastClicked, '#76f0ad', 30, 0.8);
-}
-
-/* ---------- Озвучка текста (удобно в шлеме, где мелкий текст читать труднее) ---------- */
-let voiceOn = true;
-try { voiceOn = localStorage.getItem('dnaVoice') !== 'off'; } catch (e) {}
-function say(value) {
-  if (!voiceOn || !window.speechSynthesis) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(value.replace(/[–—→]/g, ', '));
-    u.lang = 'ru-RU'; u.rate = 1.02;
-    speechSynthesis.speak(u);
-  } catch (e) {}
-}
-
-/* ---------- Состояние игры ---------- */
-let state;
-function newState(level, campaign) {
-  return { level, campaign, score:0, max:0, mistakes:new Set(), visited:new Set(), exploring:false };
-}
-function award(points, firstTry) {
-  state.max += points;
-  if (firstTry) state.score += points;
-}
-
-function clearUI() {
-  while (ui.firstChild) ui.removeChild(ui.firstChild);
-  if (state) state.exploring = false;
-}
-function popIn(node) {
-  node.setAttribute('animation__pop', {property:'scale', from:'0.88 0.88 0.88', to:'1 1 1', dur:260, easing:'easeOutBack'});
-}
-function board(title, pop=false) {
-  clearUI();
-  const b = el('a-entity', {position:'0 1.9 -2.2'}, ui);
-  if (pop) popIn(b);
-  text(b, '', 0, 0, {width:5, height:3.4, bg:'rgba(7,23,45,0.96)', border:'#2a6f9e'}, 0);
-  text(b, title, -0.25, 1.46, {width:4.1, height:0.32, size:0.18, color:'#62eaff', glow:true});
-  button(b, 'Меню', 2.12, 1.46, 0.55, 0.28, menu, {size:0.12});
-  const progress = state.campaign ? ` · Миссия ${state.level+1} из ${LEVELS.length}` : '';
-  text(b, `Очки: ${state.score}${progress}`, 0, 1.17, {width:3, height:0.22, size:0.12, color:'#ffc857'});
-  return b;
-}
-
-/* ---------- Меню ---------- */
-function menu() {
-  state = newState(0,false);
-  clearUI();
-  if (window.speechSynthesis) speechSynthesis.cancel();
-  const b = el('a-entity', {position:'0 1.9 -2.2'}, ui);
-  popIn(b);
-  text(b, '', 0, 0, {width:4, height:3.9, bg:'rgba(7,23,45,0.96)', border:'#2a6f9e'}, 0);
-  text(b, 'ТАЙНЫ ДНК', 0, 1.62, {width:3.6, height:0.4, size:0.26, color:'#62eaff', glow:true});
-  let best = 0;
-  try { best = Number(localStorage.getItem('dnaBest')) || 0; } catch (e) {}
-  text(b, best ? `Лучший результат: ${best} очков` : 'Выберите миссию', 0, 1.28,
-    {width:3.6, height:0.25, size:0.13, color:'#ffc857'});
-  button(b, '▶ Пройти всю игру', 0, 0.88, 3.2, 0.4, () => startLevel(0,true), {bg:'#176f8f', size:0.19});
-  LEVELS.forEach((name,i) =>
-    button(b, `${i+1}. ${name}`, 0, 0.4-i*0.38, 3.2, 0.32, () => startLevel(i,false)));
-  button(b, `Озвучка: ${voiceOn ? 'вкл' : 'выкл'}`, 0, -1.6, 2, 0.3, () => {
-    voiceOn = !voiceOn;
-    try { localStorage.setItem('dnaVoice', voiceOn ? 'on' : 'off'); } catch (e) {}
-    if (voiceOn) say('Озвучка включена'); else if (window.speechSynthesis) speechSynthesis.cancel();
-    menu();
-  }, {size:0.12, bg:'#132c52', border:'#4a7fb0'});
-}
-
-function startLevel(i, campaign) {
-  if (!campaign || i===0) state = newState(i,campaign);
-  state.level = i;
-  [explore, builder, mutation, transcription, quiz][i]();
-}
-function levelDone(message) {
-  const b = board('МИССИЯ ВЫПОЛНЕНА', true);
-  text(b, message, 0, 0.35, {width:4.4, height:1.1, size:0.17});
-  sound('win'); say(message);
-  burst(b, '#ffc857', 90, 1.4);
-  const next = state.level+1;
-  if (state.campaign && next < LEVELS.length)
-    button(b, `Дальше: ${LEVELS[next]} →`, 0, -0.75, 3.4, 0.42, () => startLevel(next,true), {bg:'#176f8f'});
-  else
-    button(b, 'Мой результат →', 0, -0.75, 3.4, 0.42, results, {bg:'#176f8f'});
-}
-function results() {
-  const percent = state.max ? Math.round(100*state.score/state.max) : 0;
-  const stars = percent>=90 ? 3 : percent>=70 ? 2 : 1;
-  const rank = ['Лаборант','Исследователь','Генетик'][stars-1];
-  if (state.campaign) {
-    try {
-      if (state.score > (Number(localStorage.getItem('dnaBest'))||0)) localStorage.setItem('dnaBest', state.score);
-    } catch (e) {}
-  }
-  const b = board('РЕЗУЛЬТАТ', true);
-  text(b, '★'.repeat(stars)+'☆'.repeat(3-stars), 0, 0.75, {width:3, height:0.55, size:0.42, color:'#ffc857', glow:true});
-  text(b, `${rank}: ${state.score} из ${state.max} (${percent}%)`, 0, 0.3, {width:4.4, height:0.35, size:0.19});
-  text(b, state.mistakes.size ? 'Стоит повторить: '+[...state.mistakes].join(', ') : 'Ни одной ошибки!',
-    0, -0.28, {width:4.4, height:0.65, size:0.14, color:'#9dffca'});
-  say(`Ваше звание: ${rank}. ${percent} процентов.`);
-  if (stars === 3) burst(b, '#62eaff', 120, 1.6);
-  const again = state.level, campaign = state.campaign;
-  button(b, 'Сыграть ещё раз', 0, -1.0, 2.8, 0.4, () => startLevel(campaign?0:again,campaign), {bg:'#176f8f'});
-}
-
-/* ---------- Миссия 1: разведка ---------- */
-function explore() {
-  clearUI();
-  state.exploring = true;
-  const total = Object.keys(INFO).length;
-  const how = inVR() ? 'Наведите луч на светящийся объект и нажмите курок.' : 'Нажимайте на светящиеся объекты.';
-  const bar = el('a-entity', {position:'0 3.6 -2.2'}, ui);
-  text(bar, `${how} Изучено ${state.visited.size} из ${total}. Очки: ${state.score}`,
-    -0.35, 0, {width:3.8, height:0.42, size:0.13, bg:'rgba(7,23,45,0.95)', border:'#2a6f9e'});
-  button(bar, 'Меню', 1.95, 0, 0.65, 0.3, menu, {size:0.12});
-}
-function showInfo(key) {
-  if (!state || !state.exploring) return;
-  const item = INFO[key];
-  if (!state.visited.has(key)) {
-    state.visited.add(key); award(10,true); beep(true);
-    markVisited(key);
-  }
-  explore();
-  state.exploring = false;                 // пока карточка открыта, экспонаты не нажимаются
-  const card = el('a-entity', {position:'0 1.7 -1.7'}, ui);
-  popIn(card);
-  text(card, '', 0, 0, {width:3.6, height:2.1, bg:'rgba(7,23,45,0.97)', border:'#62eaff'}, 0);
-  text(card, item.title, 0, 0.78, {width:3.3, height:0.35, size:0.19, color:'#62eaff', glow:true});
-  text(card, item.text, 0, 0.07, {width:3.3, height:1.05, size:0.14});
-  say(item.title.toLowerCase() + '. ' + item.text);
-  const done = state.visited.size === Object.keys(INFO).length;
-  button(card, done ? 'Завершить миссию' : 'Понятно', 0, -0.75, 1.9, 0.36, () => {
-    if (window.speechSynthesis) speechSynthesis.cancel();
-    done ? levelDone('Вы изучили все экспонаты. Теперь применим знания на практике!') : explore();
-  });
-}
-
-/* ---------- Миссии 2 и 4: сборка цепи ---------- */
-function assemble(cfg) {
-  const template = Array.from({length:cfg.length}, () => rand(['A','T','G','C']));
-  let index = 0, firstTry = true, message = cfg.rule, messageColor = '#d9eaff', first = true;
-
-  function draw() {
-    const b = board(cfg.title, first); first = false;
-    const step = 0.52, x0 = -step*(cfg.length-1)/2;
-    text(b, cfg.topName, 0, 0.94, {width:4, height:0.22, size:0.12, color:'#9fc4e8'});
-    template.forEach((base,i) => {
-      const x = x0+i*step, built = i<index ? cfg.pair[base] : (i===index ? '?' : '');
-      text(b, base, x, 0.62, {width:0.45, height:0.38, size:0.24, color:'#06101f', bg:COLORS[base]});
-      if (i<index) text(b, '│', x, 0.34, {width:0.2, height:0.18, size:0.13});
-      const cell = text(b, built, x, 0.07, {width:0.45, height:0.38, size:0.24,
-        color: i<index ? '#06101f' : '#ffffff',
-        bg: i<index ? COLORS[built] : '#122846', border: i===index ? '#ffc857' : ''});
-      if (i===index) cell.setAttribute('animation__blink',
-        {property:'scale', from:'1 1 1', to:'1.1 1.1 1', dir:'alternate', dur:600, loop:true});
-    });
-    text(b, cfg.bottomName, 0, -0.22, {width:4, height:0.22, size:0.12, color:'#9fc4e8'});
-    text(b, message, 0, -0.62, {width:4.6, height:0.48, size:0.14, color:messageColor});
-
-    if (index === cfg.length) {
-      button(b, 'Далее →', 0, -1.3, 2, 0.42, () => levelDone(cfg.finish), {bg:'#176f8f'});
-      return;
+AFRAME.registerComponent('fx', {
+  tick(t, dt) {
+    if (!dt) return;
+    dt = Math.min(dt, 50) / 1000;
+    FX.spinners.forEach(([obj, speed, axis]) => { obj.rotation[axis || 'y'] += speed*dt; });
+    FX.pulse.forEach(([mat, base, amp, speed]) => { mat.emissiveIntensity = base + Math.sin(t*0.001*speed)*amp; });
+    if (FX.motes) {
+      const a = FX.motes.geometry.attributes.position.array;
+      for (let i=1; i<a.length; i+=3) { a[i] += dt*0.15; if (a[i] > 7) a[i] = 0; }
+      FX.motes.geometry.attributes.position.needsUpdate = true;
     }
-    const w = 4.4/cfg.choices.length;
-    cfg.choices.forEach((choice,i) =>
-      button(b, `${choice}\n${NAMES[choice]}`, -2.2+w*(i+0.5), -1.3, w-0.1, 0.56,
-        () => answer(choice), {border:COLORS[choice], size:0.15}));
-  }
-  function answer(choice) {
-    const base = template[index], right = cfg.pair[base];
-    if (choice === right) {
-      award(10,firstTry);
-      message = `Верно! ${base} → ${right}`; messageColor = '#76f0ad';
-      index++; firstTry = true; beep(true);
-    } else {
-      firstTry = false; state.mistakes.add(cfg.topic);
-      message = `Не подходит. ${cfg.rule}`; messageColor = '#ff8fae';
-      beep(false);
-    }
-    draw();
-  }
-  say(cfg.rule);
-  draw();
-}
-
-function builder() {
-  assemble({
-    title:'КОНСТРУКТОР ДНК', length:8, pair:DNA_PAIR, choices:['A','T','G','C'],
-    topName:"Исходная цепь ДНК (5' → 3')", bottomName:"Новая цепь ДНК (3' → 5')",
-    rule:'Правило: A соединяется с T, G соединяется с C.',
-    topic:'комплементарные пары',
-    finish:'Вторая цепь готова. Так при репликации каждая цепь служит матрицей для новой.'
-  });
-}
-function transcription() {
-  assemble({
-    title:'ТРАНСКРИПЦИЯ: ДНК → РНК', length:6, pair:RNA_PAIR, choices:['A','U','G','C','T'],
-    topName:"Матричная цепь ДНК (3' → 5')", bottomName:"Матричная РНК (5' → 3')",
-    rule:'В РНК нет тимина: A→U, T→A, G→C, C→G.',
-    topic:'транскрипция',
-    finish:'Матричная РНК готова! Она выходит из ядра к рибосомам, где по ней собирается белок.'
-  });
-}
-
-/* ---------- Миссия 3: поиск мутации ---------- */
-function mutation() {
-  const rounds = 5;
-  let round = 0;
-
-  function nextRound() {
-    const top = Array.from({length:7}, () => rand(['A','T','G','C']));
-    const bottom = top.map(base => DNA_PAIR[base]);
-    const bad = Math.floor(Math.random()*top.length);
-    bottom[bad] = rand(['A','T','G','C'].filter(base => base !== DNA_PAIR[top[bad]]));
-    let firstTry = true, solved = false, first = true;
-
-    function draw(message, color='#d9eaff') {
-      const b = board(`ОХОТА ЗА МУТАЦИЕЙ ${round+1}/${rounds}`, first); first = false;
-      top.forEach((base,i) => {
-        const x = -1.8+i*0.6;
-        const pick = button(b, '', x, 0.27, 0.54, 1.25, () => choose(i),
-          {bg:'#122846', border: solved && i===bad ? '#ffc857' : '#2a6f9e'});
-        [[base,0.31],[solved && i===bad ? DNA_PAIR[base] : bottom[i],-0.31]].forEach(([letter,y]) =>
-          text(pick, letter, 0, y, {width:0.42, height:0.45, size:0.26, color:'#06101f', bg:COLORS[letter]}, 0.01));
-      });
-      text(b, message, 0, -0.75, {width:4.6, height:0.55, size:0.15, color});
-      if (solved) button(b, 'Далее →', 0, -1.35, 2, 0.38, () => {
-        round++;
-        round < rounds ? nextRound() : levelDone('Все мутации найдены и исправлены! В клетке этим занимаются ферменты репарации.');
-      }, {bg:'#176f8f'});
-    }
-    function choose(i) {
-      if (solved) return;
-      if (i === bad) {
-        solved = true; award(20,firstTry); beep(true);
-        draw(`Мутация исправлена! Было ${top[bad]}–${bottom[bad]}, должно быть ${top[bad]}–${DNA_PAIR[top[bad]]}.`, '#76f0ad');
-      } else {
-        firstTry = false; state.mistakes.add('поиск мутаций'); beep(false);
-        draw(`Пара ${top[i]}–${bottom[i]} правильная. Ищите дальше.`, '#ff8fae');
+    for (let i=FX.bursts.length-1; i>=0; i--) {
+      const b = FX.bursts[i], a = b.pts.geometry.attributes.position.array;
+      b.life += dt;
+      b.vel.forEach((v, j) => { v.y -= 3*dt; a[j*3] += v.x*dt; a[j*3+1] += v.y*dt; a[j*3+2] += v.z*dt; });
+      b.pts.geometry.attributes.position.needsUpdate = true;
+      b.pts.material.opacity = Math.max(0, 1 - b.life/1.1);
+      if (b.life > 1.1) {
+        scene.object3D.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose();
+        FX.bursts.splice(i, 1);
       }
     }
-    draw('Одна пара оснований неправильная. Нажмите на неё.');
   }
-  say('Одна пара оснований неправильная. Найдите её.');
-  nextRound();
+});
+
+/* =====================================================================
+   VR: ходьба стиком и поворот рывком
+   ===================================================================== */
+AFRAME.registerComponent('vr-move', {
+  schema: { speed:{default:1.8}, turn:{default:30}, radius:{default:8} },
+  init() {
+    this.move = { x:0, y:0 }; this.ready = true;
+    this.cam = this.el.querySelector('a-camera');
+    $('#hand-left').addEventListener('thumbstickmoved', e => { this.move.x = e.detail.x; this.move.y = e.detail.y; });
+    $('#hand-right').addEventListener('thumbstickmoved', e => {
+      const x = e.detail.x;
+      if (Math.abs(x) < 0.3) { this.ready = true; return; }
+      if (Math.abs(x) > 0.75 && this.ready) { this.ready = false; this.snap(x > 0 ? -1 : 1); }
+    });
+  },
+  snap(sign) {
+    // поворот вокруг головы игрока, чтобы его не «сносило» в сторону
+    const rig = this.el.object3D, before = new THREE.Vector3(), after = new THREE.Vector3();
+    this.cam.object3D.getWorldPosition(before);
+    rig.rotation.y += sign*THREE.MathUtils.degToRad(this.data.turn);
+    rig.updateMatrixWorld(true);
+    this.cam.object3D.getWorldPosition(after);
+    rig.position.x += before.x - after.x;
+    rig.position.z += before.z - after.z;
+  },
+  tick(t, dt) {
+    const { x, y } = this.move;
+    if (!dt || Math.hypot(x, y) < 0.15) return;
+    const yaw = cameraYaw(this.cam.object3D), s = this.data.speed*Math.min(dt, 50)/1000;
+    const p = this.el.object3D.position;
+    p.x += (Math.cos(yaw)*x + Math.sin(yaw)*y)*s;
+    p.z += (-Math.sin(yaw)*x + Math.cos(yaw)*y)*s;
+    const dz = p.z + 3, r = Math.hypot(p.x, dz), R = this.data.radius;   // не уходим с платформы
+    if (r > R) { p.x = p.x/r*R; p.z = dz/r*R - 3; }
+  }
+});
+
+/* =====================================================================
+   VR: рабочая зона «догоняет» взгляд, если игрок отвернулся
+   ===================================================================== */
+AFRAME.registerComponent('lazy-follow', {
+  init() { this.yaw = 0; this.moving = false; },
+  pose() {
+    const cam = $('a-camera').object3D, p = new THREE.Vector3();
+    cam.getWorldPosition(p);
+    return { p, yaw:cameraYaw(cam) };
+  },
+  recenter() {
+    const { p, yaw } = this.pose(), o = this.el.object3D;
+    this.yaw = yaw;
+    o.position.set(p.x, 0, p.z);
+    o.rotation.set(0, yaw, 0);
+    this.moving = false;
+  },
+  reset() { this.el.object3D.position.set(0,0,0); this.el.object3D.rotation.set(0,0,0); this.yaw = 0; },
+  tick(t, dt) {
+    if (!dt || !inVR()) return;
+    const { p, yaw } = this.pose(), o = this.el.object3D, target = new THREE.Vector3(p.x, 0, p.z);
+    const diff = Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw));
+    if (!this.moving && (Math.abs(diff) > 1.0 || o.position.distanceTo(target) > 1.5)) this.moving = true;
+    if (!this.moving) return;
+    const k = Math.min(1, Math.min(dt, 50)/1000*3);
+    this.yaw += diff*k;
+    o.rotation.y = this.yaw;
+    o.position.lerp(target, k);
+    if (Math.abs(diff) < 0.03 && o.position.distanceTo(target) < 0.03) this.moving = false;
+  }
+});
+
+/* =====================================================================
+   ДАННЫЕ
+   ===================================================================== */
+const COLORS = { A:'#2fd3ff', T:'#ff5fa2', G:'#b98aff', C:'#6dffb0', U:'#ffcf6e' };
+const NAMES  = { A:'аденин', T:'тимин', G:'гуанин', C:'цитозин', U:'урацил' };
+const PAIR   = { A:'T', T:'A', G:'C', C:'G' };
+const BASES  = ['A','T','G','C'];
+
+const CODONS = {
+  AUG:['Мет','Метионин'], UUU:['Фен','Фенилаланин'], GGC:['Гли','Глицин'], GCU:['Ала','Аланин'],
+  UGG:['Три','Триптофан'], AAA:['Лиз','Лизин'], CAU:['Гис','Гистидин'], UCA:['Сер','Серин'],
+  UAA:['Стоп','СТОП-кодон']
+};
+
+// [вопрос, [правильный, неверные...], пояснение, тема]
+const EXAM = [
+  ['Кто в 1953 году описал модель двойной спирали ДНК?', ['Уотсон и Крик','Мендель и Морган','Дарвин и Уоллес','Пастер и Кох'],
+    'Джеймс Уотсон и Фрэнсис Крик. Важную роль сыграли рентгеновские снимки Розалинд Франклин.', 'история открытия ДНК'],
+  ['Какой сахар входит в состав РНК?', ['Рибоза','Дезоксирибоза','Глюкоза','Фруктоза'],
+    'В РНК — рибоза, в ДНК — дезоксирибоза.', 'строение нуклеотида'],
+  ['Чем удерживается пара G–C?', ['Тремя водородными связями','Двумя водородными связями','Одной водородной связью','Ионной связью'],
+    'G–C — три водородные связи, A–T — две. Поэтому пары G–C прочнее.', 'водородные связи'],
+  ['В ДНК 18% тимина. Сколько в ней цитозина?', ['32%','18%','36%','64%'],
+    'A = T = 18%, вместе 36%. На G + C остаётся 64%, значит C = 32%.', 'правило Чаргаффа'],
+  ['Где происходит трансляция (синтез белка)?', ['На рибосомах','В ядрышке','В лизосомах','В клеточной мембране'],
+    'Рибосома читает иРНК и соединяет аминокислоты в белок.', 'трансляция'],
+  ['Какой кодон обычно служит стартовым?', ['AUG','UAA','UUU','GGC'],
+    'AUG кодирует метионин и запускает синтез белка.', 'генетический код'],
+  ['Какой фермент «расплетает» двойную спираль при репликации?', ['Хеликаза','Амилаза','Липаза','Пепсин'],
+    'Хеликаза разрывает водородные связи и разводит цепи.', 'репликация'],
+  ['Сколько хромосом в клетке тела человека?', ['46','23','48','92'],
+    '46 хромосом — 23 пары. В половых клетках — 23.', 'хромосомы'],
+  ['Сколько всего существует разных кодонов?', ['64','20','16','4'],
+    '4 основания в тройках: 4 × 4 × 4 = 64 кодона.', 'генетический код'],
+  ['Мутация — это…', ['Изменение последовательности ДНК','Удвоение ДНК','Синтез белка','Деление клетки'],
+    'Мутация — любое изменение в последовательности нуклеотидов.', 'мутации']
+];
+
+const STAGES = [
+  { name:'Сборка нуклеотида',      color:'#ffcf6e', run:() => stageNucleotide() },
+  { name:'Застёжка ДНК',           color:'#2fd3ff', run:() => stageZipper() },
+  { name:'Репликация на скорость', color:'#ff5fa2', run:() => stageSpeed() },
+  { name:'Трансляция белка',       color:'#6dffb0', run:() => stageTranslation() },
+  { name:'Экзамен генетика',       color:'#b98aff', run:() => stageExam() }
+];
+
+/* =====================================================================
+   СОСТОЯНИЕ, ПРОГРЕСС, ТАЙМЕРЫ
+   ===================================================================== */
+const G = { campaign:false, stage:0, score:0, stageScore:0, stageMax:0, mistakes:new Set() };
+let HUD = null, timers = [];
+
+function loadProgress() {
+  let p;
+  try { p = JSON.parse(localStorage.getItem('dnaExpedition')); } catch (e) {}
+  p = p || {};
+  p.stars = Array.isArray(p.stars) && p.stars.length === 5 ? p.stars : [0,0,0,0,0];
+  p.best = p.best || 0;
+  return p;
+}
+function saveProgress(p) { try { localStorage.setItem('dnaExpedition', JSON.stringify(p)); } catch (e) {} }
+
+function later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
+function every(fn, ms) { const t = setInterval(fn, ms); timers.push(t); return t; }
+function clearStage() {
+  timers.forEach(t => { clearTimeout(t); clearInterval(t); });
+  timers = []; HUD = null;
+  while (stageEl.firstChild) stageEl.removeChild(stageEl.firstChild);
+}
+function award(points, ok) {
+  G.stageMax += points;
+  if (ok) { G.stageScore += points; G.score += points; }
+  if (HUD) HUD.score();
+}
+function good(node, color='#6dffb0') { sound('good'); burst(node, color, 30, 0.8); }
+function bad() { sound('bad'); }
+
+/* Верхняя панель этапа: название, очки, кнопка меню, подсказка */
+function hud(i, tip) {
+  const root = el('a-entity', { position:'0 2.5 0' }, stageEl);
+  panel(root, 0, 0, 3.8, 0.78, { border:STAGES[i].color });
+  label(root, `${i+1}. ${STAGES[i].name.toUpperCase()}`, -0.6, 0.22,
+    { width:2.4, height:0.24, size:0.15, color:STAGES[i].color, glow:true }, 0.02);
+  const sc = label(root, '', 1.0, 0.22, { width:0.75, height:0.22, size:0.11, color:'#ffcf6e' }, 0.02);
+  button(root, 'Меню', 1.6, 0.22, 0.42, 0.22, menu, { size:0.09 });
+  const tp = label(root, tip, 0, -0.12, { width:3.6, height:0.44, size:0.11, color:'#f3e8ff' }, 0.02);
+  HUD = {
+    tip(v, c='#f3e8ff') { tp.setAttribute('label', { value:v, color:c }); },
+    score() { sc.setAttribute('label', 'value', `★ ${G.score}`); }
+  };
+  HUD.score();
+  return HUD;
 }
 
-/* ---------- Миссия 5: экзамен ---------- */
-function quiz() {
-  const questions = shuffle(QUIZ);
-  let index = 0;
+/* 3D-блок азотистого основания */
+function baseBlock(parent, b, x, y, z, opt={}) {
+  const s = opt.size || 0.22;
+  const n = el('a-entity', { position:`${x} ${y} ${z}` }, parent);
+  el('a-box', { width:s, height:s, depth:s*0.4, material:glowMat(COLORS[b], 0.35) }, n);
+  label(n, b, 0, 0, { width:s*0.9, height:s*0.9, size:s*0.62, color:'#170a2e' }, s*0.21);
+  if (opt.caption) label(n, opt.caption, 0, -s*0.5-0.08, { width:0.66, height:0.12, size:0.07, color:'#f3e8ff' }, 0);
+  return n;
+}
+function bob(node, x, y, z, amp=0.05) {
+  node.setAttribute('animation__bob', {
+    property:'position', from:`${x} ${y} ${z}`, to:`${x} ${y+amp} ${z}`,
+    dir:'alternate', dur:1300 + Math.random()*700, easing:'easeInOutSine', loop:true
+  });
+}
+function fly(node, x, y, z, dur=500) {
+  node.removeAttribute('animation__bob');
+  node.setAttribute('animation__fly', { property:'position', to:`${x} ${y} ${z}`, dur, easing:'easeOutCubic' });
+}
+function bar(parent, a, b, color, r=0.02, opacity=1) {     // цилиндр-связка между двумя точками
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), dir = B.clone().sub(A);
+  const n = el('a-cylinder', {
+    radius:r, height:dir.length(), 'segments-radial':8,
+    material:`color:${color};emissive:${color};emissiveIntensity:0.5;opacity:${opacity};transparent:${opacity<1}`
+  }, parent);
+  n.object3D.position.copy(A.clone().add(B).multiplyScalar(0.5));
+  n.object3D.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.normalize());
+  return n;
+}
+
+/* =====================================================================
+   МЕНЮ
+   ===================================================================== */
+function menu() {
+  clearStage(); hush();
+  G.campaign = false;
+  const p = loadProgress();
+  const root = el('a-entity', {}, stageEl); pop(root);
+
+  panel(root, 0, 2.45, 3.4, 0.62, { border:'#ff8ad8' });
+  label(root, 'ДНК-ЭКСПЕДИЦИЯ', 0, 2.55, { width:3.2, height:0.3, size:0.22, color:'#ffd6ff', glow:true }, 0.02);
+  label(root, p.best ? `Рекорд экспедиции: ${p.best} очков` : 'Выберите этап или пройдите всю экспедицию',
+    0, 2.3, { width:3.2, height:0.18, size:0.09, color:'#ffcf6e' }, 0.02);
+
+  STAGES.forEach((s, i) => {
+    const x = (i-2)*0.82, stars = '★'.repeat(p.stars[i]) + '☆'.repeat(3-p.stars[i]);
+    const card = button(root, `${i+1}\n${s.name}\n${stars}`, x, 1.55, 0.76, 0.92,
+      () => startStage(i, false), { size:0.11, border:s.color, bg:'#2a1258' });
+    card.object3D.position.z = 0.04 + Math.abs(x)*0.12;
+    card.object3D.rotation.y = -x*0.14;
+  });
+  button(root, '▶ Начать экспедицию (все 5 этапов)', 0, 0.86, 2.6, 0.36,
+    () => startStage(0, true), { size:0.13, bg:'#6a1f8f', border:'#ffd6ff' });
+  button(root, `Озвучка: ${voiceOn ? 'вкл' : 'выкл'}`, 0, 0.5, 1.3, 0.24, () => {
+    voiceOn = !voiceOn;
+    try { localStorage.setItem('dnaExpVoice', voiceOn ? 'on' : 'off'); } catch (e) {}
+    if (voiceOn) say('Озвучка включена'); else hush();
+    menu();
+  }, { size:0.09, bg:'#21103f', border:'#7d5ab8' });
+}
+
+function startStage(i, campaign) {
+  if (!campaign || i === 0) { G.score = 0; G.mistakes = new Set(); }
+  G.campaign = campaign; G.stage = i; G.stageScore = 0; G.stageMax = 0;
+  clearStage(); hush();
+  STAGES[i].run();
+}
+
+function finishStage(message, pct) {
+  if (pct === undefined) pct = G.stageMax ? G.stageScore/G.stageMax : 1;
+  const stars = pct >= 0.9 ? 3 : pct >= 0.65 ? 2 : 1;
+  const p = loadProgress();
+  p.stars[G.stage] = Math.max(p.stars[G.stage], stars);
+  saveProgress(p);
+
+  clearStage();
+  const root = el('a-entity', {}, stageEl); pop(root);
+  panel(root, 0, 1.6, 3.4, 1.95, { border:STAGES[G.stage].color });
+  label(root, 'ЭТАП ПРОЙДЕН', 0, 2.36, { width:3, height:0.26, size:0.18, color:STAGES[G.stage].color, glow:true }, 0.02);
+  label(root, '★'.repeat(stars) + '☆'.repeat(3-stars), 0, 2.06, { width:1.6, height:0.34, size:0.3, color:'#ffcf6e', glow:true }, 0.02);
+  label(root, message, 0, 1.55, { width:3.1, height:0.62, size:0.11 }, 0.02);
+  label(root, `Очки за этап: ${G.stageScore}   ·   Всего: ${G.score}`, 0, 1.13,
+    { width:3, height:0.18, size:0.1, color:'#ffcf6e' }, 0.02);
+
+  const next = G.stage + 1;
+  if (G.campaign) {
+    if (next < STAGES.length) button(root, `Дальше: ${STAGES[next].name} →`, 0, 0.86, 2.6, 0.32, () => startStage(next, true), { bg:'#6a1f8f' });
+    else button(root, 'Итоги экспедиции →', 0, 0.86, 2.2, 0.32, finale, { bg:'#6a1f8f' });
+  } else {
+    button(root, 'Повторить', -0.65, 0.86, 1.1, 0.3, () => startStage(G.stage, false));
+    button(root, 'Меню', 0.65, 0.86, 1.1, 0.3, menu);
+  }
+  sound('win'); say(message);
+  later(() => burst(root, '#ffcf6e', 90, 1.4), 50);
+}
+
+function finale() {
+  clearStage();
+  const p = loadProgress();
+  if (G.score > p.best) { p.best = G.score; saveProgress(p); }
+  const m = G.mistakes.size;
+  const rank = m === 0 ? 'Главный генетик' : m <= 3 ? 'Генетик-исследователь' : 'Юный лаборант';
+  const root = el('a-entity', {}, stageEl); pop(root);
+  panel(root, 0, 1.6, 3.4, 1.95, { border:'#ffd6ff' });
+  label(root, 'ЭКСПЕДИЦИЯ ЗАВЕРШЕНА', 0, 2.36, { width:3, height:0.26, size:0.18, color:'#ffd6ff', glow:true }, 0.02);
+  label(root, `Звание: ${rank}`, 0, 2.02, { width:3, height:0.3, size:0.17, color:'#ffcf6e', glow:true }, 0.02);
+  label(root, `Всего очков: ${G.score}${G.score >= p.best ? ' — новый рекорд!' : ''}`, 0, 1.72, { width:3, height:0.2, size:0.12 }, 0.02);
+  label(root, m ? 'Стоит повторить: ' + [...G.mistakes].join(', ') : 'Ни одной ошибки за всю экспедицию!',
+    0, 1.35, { width:3.1, height:0.5, size:0.1, color:'#9dffca' }, 0.02);
+  button(root, 'В меню', 0, 0.86, 1.6, 0.32, menu, { bg:'#6a1f8f' });
+  sound('win'); say(`Экспедиция завершена. Ваше звание: ${rank}`);
+  later(() => burst(root, '#ff8ad8', 140, 1.7), 50);
+}
+
+/* =====================================================================
+   ЭТАП 1: СБОРКА НУКЛЕОТИДА
+   ===================================================================== */
+function makePart(parent, kind, x, y, z) {
+  const n = el('a-entity', { position:`${x} ${y} ${z}` }, parent);
+  const m = el('a-entity', {
+    animation__spin:`property:rotation;to:0 360 0;dur:${7000 + Math.random()*4000};easing:linear;loop:true`
+  }, n);
+  let name;
+  if (kind === 'phosphate') {
+    name = 'Фосфат';
+    el('a-sphere', { radius:0.08, material:glowMat('#ffcf6e', 0.4) }, m);
+    [[0.1,0.06,0],[-0.1,0.06,0],[0,-0.06,0.1],[0,-0.06,-0.1]].forEach(([a,b,c]) =>
+      el('a-sphere', { position:`${a} ${b} ${c}`, radius:0.045, material:glowMat('#ff5d5d', 0.4) }, m));
+  } else if (kind === 'deoxy' || kind === 'ribose') {
+    name = kind === 'deoxy' ? 'Дезоксирибоза' : 'Рибоза';
+    el('a-cylinder', { radius:0.12, height:0.06, 'segments-radial':5, rotation:'90 0 0',
+      material:glowMat(kind === 'deoxy' ? '#ff9f43' : '#ffc38a', 0.4) }, m);
+    if (kind === 'ribose')   // у рибозы на один атом кислорода больше (группа –OH)
+      el('a-sphere', { position:'0.12 -0.09 0', radius:0.04, material:glowMat('#ff5d5d', 0.4) }, m);
+  } else if (kind === 'glucose') {
+    name = 'Глюкоза';
+    el('a-cylinder', { radius:0.12, height:0.06, 'segments-radial':6, rotation:'90 0 0', material:glowMat('#f78fb3', 0.4) }, m);
+  } else if (kind === 'amino') {
+    name = 'Аминокислота';
+    [[-0.08,0],[0.02,0.06],[0.1,-0.03]].forEach(([a,b]) =>
+      el('a-sphere', { position:`${a} ${b} 0`, radius:0.055, material:glowMat('#6dffb0', 0.4) }, m));
+  } else {
+    const b = kind.slice(5);
+    name = `${b} — ${NAMES[b]}`;
+    el('a-box', { width:0.18, height:0.18, depth:0.07, material:glowMat(COLORS[b], 0.35) }, m);
+    label(m, b, 0, 0, { width:0.16, height:0.16, size:0.11, color:'#170a2e' }, 0.037);
+    const back = label(m, b, 0, 0, { width:0.16, height:0.16, size:0.11, color:'#170a2e' }, -0.037);
+    back.setAttribute('rotation', '0 180 0');
+  }
+  const cap = label(n, name, 0, -0.2, { width:0.52, height:0.12, size:0.07, bg:'rgba(24,10,50,0.85)' }, 0.02);
+  cap.classList.add('caption');
+  return n;
+}
+
+function stageNucleotide() {
+  const H = hud(0, '');
+  const rounds = [
+    { rna:false, base:rand(['A','G']) },
+    { rna:false, base:rand(['T','C']) },
+    { rna:true,  base:'U' }
+  ];
+  let r = 0, work = null;
+
+  function round() {
+    if (work) stageEl.removeChild(work);
+    work = el('a-entity', {}, stageEl);
+    const cfg = rounds[r], acid = cfg.rna ? 'РНК' : 'ДНК';
+    const need = ['phosphate', cfg.rna ? 'ribose' : 'deoxy', 'base:' + cfg.base];
+    const slotX = [-0.8, 0, 0.8], slotY = 1.72;
+    const filled = [false, false, false];
+    let clean = true;
+
+    const intro = `Нуклеотид ${r+1} из 3: соберите нуклеотид ${acid} с основанием «${NAMES[cfg.base]}». Выбирайте детали внизу.`;
+    H.tip(intro); say(intro);
+
+    ['Фосфат', 'Сахар', 'Основание'].forEach((name, i) => {
+      el('a-torus', { position:`${slotX[i]} ${slotY} 0`, radius:0.17, 'radius-tubular':0.008,
+        'segments-tubular':48, material:glowMat('#ff8ad8', 0.8),
+        animation:'property:scale;from:1 1 1;to:1.08 1.08 1;dir:alternate;dur:900;loop:true' }, work);
+      label(work, name, slotX[i], slotY - 0.29, { width:0.75, height:0.16, size:0.1, color:'#d8c4ff' });
+    });
+    label(work, `НУКЛЕОТИД ${acid}`, 0, 2.03, { width:2, height:0.16, size:0.1, color:'#ffd6ff', glow:true });
+
+    const distractBases = cfg.rna
+      ? ['T', rand(BASES.filter(b => b !== 'T'))]
+      : ['U', rand(BASES.filter(b => b !== cfg.base))];
+    const pool = shuffle(['phosphate', 'deoxy', 'ribose', 'glucose', 'amino', 'base:' + cfg.base, ...distractBases.map(b => 'base:' + b)]);
+
+    pool.forEach((kind, i) => {
+      const x = -1.68 + i*(3.36/(pool.length-1)), y = i % 2 ? 1.02 : 0.88, z = 0.25;
+      const part = makePart(work, kind, x, y, z);
+      bob(part, x, y, z);
+      makeClickable(part, () => pick(kind, part), 1.18);
+    });
+
+    function why(kind) {
+      if (kind === 'glucose') return 'Глюкоза — не часть нуклеотида. Сахар в нуклеотиде пятиуглеродный (пятиугольник).';
+      if (kind === 'amino') return 'Аминокислоты — «кирпичики» белков, а не нуклеиновых кислот.';
+      if (kind === 'ribose') return 'Рибоза — сахар РНК. В ДНК — дезоксирибоза: в ней на один атом кислорода меньше.';
+      if (kind === 'deoxy') return 'Дезоксирибоза — сахар ДНК. В РНК — рибоза.';
+      if (kind === 'base:U') return 'Урацил встречается только в РНК. В ДНК его место занимает тимин.';
+      if (kind === 'base:T' && cfg.rna) return 'Тимина в РНК нет — его заменяет урацил.';
+      if (kind.startsWith('base:')) return `Нужно другое основание: ${NAMES[cfg.base]} (${cfg.base}).`;
+      return 'Эта ячейка уже заполнена.';
+    }
+
+    function pick(kind, part) {
+      const slot = need.indexOf(kind);
+      if (slot >= 0 && !filled[slot]) {
+        filled[slot] = true;
+        award(10, clean); clean = true;
+        disable(part); good(part);
+        part.querySelector('.caption').setAttribute('visible', false);
+        fly(part, slotX[slot], slotY, 0.02);
+        H.tip(`Верно! ${['Фосфат', 'Сахар', 'Основание'][slot]} на месте.`, '#9dffca');
+        if (filled.every(Boolean)) later(complete, 650);
+      } else {
+        clean = false; bad(); shake(part);
+        G.mistakes.add('строение нуклеотида');
+        H.tip(why(kind), '#ff9bb5');
+      }
+    }
+
+    function complete() {
+      bar(work, [slotX[0]+0.12, slotY, 0], [slotX[1]-0.13, slotY, 0], '#ffffff', 0.015);
+      bar(work, [slotX[1]+0.13, slotY, 0], [slotX[2]-0.11, slotY, 0], '#ffffff', 0.015);
+      [...work.querySelectorAll('.clickable')].forEach(disable);
+      const sugar = cfg.rna ? 'рибоза' : 'дезоксирибоза';
+      const done = `Готово! Нуклеотид ${acid}: фосфат + ${sugar} + ${NAMES[cfg.base]}.`;
+      H.tip(done, '#9dffca'); say(done);
+      burst(work.children[0], '#ffcf6e', 50, 1);
+      button(work, r < 2 ? 'Следующий нуклеотид →' : 'Завершить этап →', 0, 0.5, 1.9, 0.3, () => {
+        r++;
+        if (r < rounds.length) round();
+        else finishStage('ДНК и РНК собраны из нуклеотидов. Главные отличия РНК: сахар рибоза и урацил вместо тимина.');
+      }, { bg:'#6a1f8f' });
+    }
+  }
+  round();
+}
+
+/* =====================================================================
+   ЭТАП 2: ЗАСТЁЖКА ДНК
+   ===================================================================== */
+function stageZipper() {
+  const H = hud(1, 'Достройте вторую цепь ДНК. Правило: A–T, G–C.');
+  say('Достройте вторую цепь ДНК. Аденин соединяется с тимином, гуанин с цитозином.');
+  const n = 8, seq = Array.from({ length:n }, () => rand(BASES));
+  const step = 0.38, x0 = -step*(n-1)/2, yTop = 1.95, yBot = 1.35;
+  const work = el('a-entity', {}, stageEl);
+  let idx = 0, clean = true, bonds = 0;
+
+  // сахаро-фосфатный остов
+  el('a-box', { position:`0 ${yTop+0.17} 0`, width:step*n, height:0.045, depth:0.045, material:glowMat('#e8dcff', 0.3) }, work);
+  const lowBack = el('a-box', { position:`0 ${yBot-0.17} 0`, width:step*n, height:0.045, depth:0.045,
+    material:'color:#e8dcff;opacity:0.2;transparent:true' }, work);
+  label(work, "5'", x0 - 0.32, yTop + 0.17, { width:0.2, height:0.14, size:0.09, color:'#d8c4ff' });
+  label(work, "3'", -x0 + 0.32, yTop + 0.17, { width:0.2, height:0.14, size:0.09, color:'#d8c4ff' });
+  label(work, "3'", x0 - 0.32, yBot - 0.17, { width:0.2, height:0.14, size:0.09, color:'#d8c4ff' });
+  label(work, "5'", -x0 + 0.32, yBot - 0.17, { width:0.2, height:0.14, size:0.09, color:'#d8c4ff' });
+
+  seq.forEach((b, i) => baseBlock(work, b, x0 + i*step, yTop, 0, { size:0.22 }));
+
+  const marker = el('a-box', { position:`${x0} ${yBot} 0`, width:0.25, height:0.25, depth:0.1,
+    material:'color:#ffcf6e;wireframe:true;emissive:#ffcf6e;emissiveIntensity:1',
+    animation:'property:scale;from:1 1 1;to:1.15 1.15 1.15;dir:alternate;dur:600;loop:true' }, work);
+
+  const choices = el('a-entity', {}, work);
+  BASES.forEach((b, i) => {
+    const x = -1.05 + i*0.7, y = 0.82, z = 0.25;
+    const block = baseBlock(choices, b, x, y, z, { size:0.28, caption:NAMES[b] });
+    bob(block, x, y, z, 0.04);
+    makeClickable(block, () => pick(b, block), 1.12);
+  });
+
+  function pick(b, block) {
+    if (idx >= n) return;
+    const right = PAIR[seq[idx]];
+    if (b !== right) {
+      clean = false; bad(); shake(block);
+      G.mistakes.add('комплементарность');
+      H.tip(`${b} не пара для ${seq[idx]}. Правило: A–T, G–C.`, '#ff9bb5');
+      return;
+    }
+    award(10, clean); clean = true;
+    const x = x0 + idx*step, from = block.object3D.position;
+    const placed = baseBlock(work, b, from.x, from.y, from.z, { size:0.22 });
+    fly(placed, x, yBot, 0, 450);
+    good(block);
+    const count = (b === 'A' || b === 'T') ? 2 : 3;
+    bonds += count;
+    later(() => {
+      for (let k=0; k<count; k++) {
+        const bx = x + (k - (count-1)/2)*0.06;
+        bar(work, [bx, yTop - 0.12, 0], [bx, yBot + 0.12, 0], '#9ff4ff', 0.008, 0.85);
+      }
+    }, 450);
+    H.tip(`Верно: ${seq[idx]}–${b}, ${count === 2 ? 'две' : 'три'} водородные связи.`, '#9dffca');
+    idx++;
+    if (idx < n) marker.setAttribute('position', `${x0 + idx*step} ${yBot} 0`);
+    else later(bonus, 700);
+  }
+
+  function bonus() {
+    marker.setAttribute('visible', false);
+    work.removeChild(choices);
+    lowBack.setAttribute('material', 'opacity:1;emissive:#e8dcff;emissiveIntensity:0.3');
+    const q = 'Цепь готова! Бонус: сколько водородных связей удерживает этот фрагмент?';
+    H.tip(q, '#ffcf6e'); say(q);
+    const opts = shuffle([...new Set([bonds, bonds + 2, bonds - 3, bonds + 4])].slice(0, 3));
+    if (!opts.includes(bonds)) opts[0] = bonds;
+    let answered = false;
+    shuffle(opts).forEach((v, i) => {
+      button(work, String(v), -0.9 + i*0.9, 0.82, 0.7, 0.34, btn => {
+        if (answered) return; answered = true;
+        const ok = v === bonds;
+        award(20, ok);
+        btn.setAttribute('label', 'bg', ok ? '#1f8a5a' : '#8f2748');
+        if (ok) good(btn); else { bad(); G.mistakes.add('водородные связи'); }
+        const at = seq.filter(s => s === 'A' || s === 'T').length;
+        H.tip(`${ok ? 'Точно!' : 'Не совсем.'} Пар A–T: ${at} × 2, пар G–C: ${n-at} × 3. Итого ${bonds}.`, ok ? '#9dffca' : '#ff9bb5');
+        later(() => finishStage('Вторая цепь достроена. Пары G–C держатся тремя связями, поэтому участки, богатые G и C, прочнее.'), 2600);
+      }, { size:0.16 });
+    });
+  }
+}
+
+/* =====================================================================
+   ЭТАП 3: РЕПЛИКАЦИЯ НА СКОРОСТЬ
+   ===================================================================== */
+function stageSpeed() {
+  const H = hud(2, 'ДНК-полимераза спешит! За 45 секунд достройте как можно больше пар. Серия без ошибок даёт бонус.');
+  say('ДНК-полимераза спешит! За сорок пять секунд достройте как можно больше пар.');
+  const TIME = 45;
+  const seq = Array.from({ length:300 }, () => rand(BASES));
+  const work = el('a-entity', {}, stageEl);
+  let idx = 0, streak = 0, correct = 0, left = TIME, running = false, strip = null;
+
+  // шкала времени
+  el('a-plane', { position:'0 2.06 0', width:3.4, height:0.05, material:'color:#2a1258;shader:flat' }, work);
+  const timeBar = el('a-plane', { position:'0 2.06 0.005', width:3.4, height:0.05, material:'color:#ff5fa2;shader:flat' }, work);
+  const streakLbl = label(work, '', 1.35, 0.36, { width:0.9, height:0.2, size:0.11, color:'#ffcf6e', glow:true });
+
+  // хеликаза — фермент, расплетающий спираль
+  const helicase = el('a-entity', { position:'0.24 1.52 0.05' }, work);
+  el('a-torus', { radius:0.07, 'radius-tubular':0.018, 'segments-tubular':32, material:glowMat('#ffcf6e', 0.7),
+    animation:'property:rotation;to:0 0 360;dur:1500;easing:linear;loop:true' }, helicase);
+  label(helicase, 'хеликаза', 0.3, 0, { width:0.5, height:0.1, size:0.06, color:'#ffcf6e' });
+
+  function drawStrip() {
+    if (strip) work.removeChild(strip);
+    strip = el('a-entity', {}, work);
+    for (let k=-3; k<=3; k++) {
+      const i = idx + k;
+      if (i < 0) continue;
+      const x = k*0.42, s = k === 0 ? 0.27 : 0.2;
+      if (k <= 0 || i >= 0) baseBlock(strip, seq[i], x, 1.8, 0, { size:s });
+      if (i < idx) {
+        baseBlock(strip, PAIR[seq[i]], x, 1.24, 0, { size:s });
+        bar(strip, [x, 1.68, 0], [x, 1.36, 0], '#9ff4ff', 0.008, 0.8);
+      } else if (k === 0) {
+        el('a-box', { position:`${x} 1.24 0`, width:0.28, height:0.28, depth:0.1,
+          material:'color:#ffcf6e;wireframe:true' }, strip);
+        label(strip, '?', x, 1.24, { width:0.2, height:0.2, size:0.16, color:'#ffcf6e' }, 0.02);
+      }
+    }
+  }
+  drawStrip();
+
+  const start = button(work, 'СТАРТ!', 0, 0.82, 1.2, 0.4, () => {
+    work.removeChild(start);
+    running = true;
+    BASES.forEach((b, i) => {
+      const x = -1.05 + i*0.7, y = 0.82, z = 0.25;
+      const block = baseBlock(work, b, x, y, z, { size:0.28, caption:NAMES[b] });
+      makeClickable(block, () => pick(b, block), 1.12);
+    });
+    let lastSec = TIME;
+    every(() => {
+      left = Math.max(0, left - 0.1);
+      const f = left / TIME;
+      timeBar.object3D.scale.x = Math.max(0.0001, f);
+      timeBar.object3D.position.x = -1.7*(1 - f);
+      if (left < 10) timeBar.setAttribute('material', 'color', '#ff3b3b');
+      if (left < 5.5 && Math.ceil(left) !== lastSec) { lastSec = Math.ceil(left); sound('tick'); }
+      if (left <= 0) end();
+    }, 100);
+  }, { size:0.18, bg:'#8f1f6a' });
+
+  function pick(b, block) {
+    if (!running) return;
+    if (b === PAIR[seq[idx]]) {
+      correct++; streak++;
+      const pts = 10 + Math.min(streak, 5)*2;
+      G.stageScore += pts; G.score += pts; HUD.score();
+      good(block, streak >= 5 ? '#ffcf6e' : '#6dffb0');
+      idx++; drawStrip();
+      streakLbl.setAttribute('label', 'value', streak >= 2 ? `Серия ×${streak}` : '');
+      H.tip(`Пар: ${correct}. +${pts} очков`, '#9dffca');
+    } else {
+      streak = 0; bad(); shake(block);
+      G.mistakes.add('комплементарность');
+      streakLbl.setAttribute('label', 'value', '');
+      H.tip(`Мимо! Для ${seq[idx]} нужен ${PAIR[seq[idx]]}. Серия сброшена.`, '#ff9bb5');
+    }
+  }
+
+  function end() {
+    if (!running) return;
+    running = false;
+    finishStage(`Вы достроили ${correct} пар за 45 секунд. Настоящая ДНК-полимераза человека присоединяет около 50 нуклеотидов в секунду, а у бактерий — до 1000!`,
+      correct / 18);
+  }
+}
+
+/* =====================================================================
+   ЭТАП 4: ТРАНСЛЯЦИЯ
+   ===================================================================== */
+function stageTranslation() {
+  const H = hud(3, '');
+  const middle = shuffle(['UUU','GGC','GCU','UGG','AAA','CAU','UCA']).slice(0, 4);
+  const codons = ['AUG', ...middle, 'UAA'];
+  const work = el('a-entity', {}, stageEl);
+  const cx = i => (i - 2.5)*0.56;
+  const chain = [];
+  let idx = 0, clean = true, prev = null;
+
+  // таблица кодонов слева
+  const table = el('a-entity', { position:'-2.45 1.55 0.45', rotation:'0 28 0' }, work);
+  panel(table, 0, 0, 1.05, 1.8, { border:'#6dffb0' });
+  label(table, 'ТАБЛИЦА КОДОНОВ', 0, 0.75, { width:0.95, height:0.14, size:0.075, color:'#6dffb0', glow:true }, 0.02);
+  label(table, Object.entries(CODONS).map(([c, [, full]]) => `${c} — ${full}`).join('\n'),
+    0, -0.08, { width:0.95, height:1.5, size:0.072, align:'left', color:'#f3e8ff' }, 0.02);
+
+  // иРНК
+  label(work, "иРНК 5'", -1.95, 1.28, { width:0.4, height:0.12, size:0.06, color:'#d8c4ff' });
+  label(work, "3'", 1.82, 1.28, { width:0.2, height:0.12, size:0.06, color:'#d8c4ff' });
+  el('a-box', { position:'0 1.18 0', width:3.5, height:0.025, depth:0.025, material:glowMat('#e8dcff', 0.3) }, work);
+  codons.forEach((c, i) => [...c].forEach((b, j) => baseBlock(work, b, cx(i) + (j-1)*0.15, 1.28, 0, { size:0.14 })));
+
+  // рибосома из двух субъединиц
+  const ribo = el('a-entity', { position:`${cx(0)} 1.28 0` }, work);
+  el('a-sphere', { position:'0 0.2 0', radius:0.3, scale:'1 0.62 0.55',
+    material:'color:#c77dff;emissive:#7a2bbf;emissiveIntensity:0.5;opacity:0.42;transparent:true;depthWrite:false' }, ribo);
+  el('a-sphere', { position:'0 -0.15 0', radius:0.26, scale:'1 0.42 0.55',
+    material:'color:#ff8ad8;emissive:#a3246f;emissiveIntensity:0.5;opacity:0.42;transparent:true;depthWrite:false' }, ribo);
+  label(ribo, 'рибосома', 0, -0.34, { width:0.5, height:0.1, size:0.06, color:'#ffd6ff' });
+
+  const protein = el('a-entity', {}, work);
+  const BEAD = ['#ffcf6e','#2fd3ff','#ff5fa2','#6dffb0','#b98aff','#ff9f43'];
+  let choiceRoot = null;
 
   function ask() {
-    const [question, options, why, topic] = questions[index];
-    const right = options[0], order = shuffle(options);
-    let chosen = null, first = true;
+    if (choiceRoot) work.removeChild(choiceRoot);
+    choiceRoot = el('a-entity', {}, work);
+    const codon = codons[idx], right = CODONS[codon][1];
+    const tip = idx === 0
+      ? 'Рибосома читает иРНК по три буквы — это кодон. Найдите кодон AUG в таблице слева и выберите аминокислоту.'
+      : `Следующий кодон: ${codon}. Какая аминокислота?`;
+    H.tip(tip); if (idx === 0) say(tip);
+    const wrong = shuffle(Object.values(CODONS).map(v => v[1]).filter(v => v !== right)).slice(0, 3);
+    shuffle([right, ...wrong]).forEach((name, i) =>
+      button(choiceRoot, name, -1.2 + i*0.8, 0.72, 0.74, 0.32, btn => pick(codon, name, btn), { size:0.1 }));
+  }
 
-    function draw() {
-      const b = board(`ЭКЗАМЕН ${index+1}/${questions.length}`, first); first = false;
-      text(b, question, 0, 0.8, {width:4.6, height:0.46, size:0.17});
-      order.forEach((option,i) => {
-        const bg = !chosen ? '#1b3a6b' : option===right ? '#17734a' : option===chosen ? '#8f2748' : '#1b3a6b';
-        button(b, option, 0, 0.3-i*0.45, 4.2, 0.38, () => {
-          if (chosen) return;
-          chosen = option;
-          const ok = option===right;
-          award(10,ok); beep(ok);
-          if (!ok) state.mistakes.add(topic);
-          say(why);
-          draw();
-        }, {bg});
-      });
-      if (!chosen) return;
-      text(b, why, 0, -1.04, {width:4.6, height:0.34, size:0.13, color:'#9dffca'});
-      button(b, 'Далее →', 0, -1.44, 1.8, 0.32, () => {
-        index++;
-        index < questions.length ? ask() : levelDone('Экзамен сдан. Посмотрим, что у вас получилось!');
-      }, {bg:'#176f8f'});
+  function pick(codon, name, btn) {
+    const right = CODONS[codon][1];
+    if (name !== right) {
+      clean = false; bad(); shake(btn);
+      G.mistakes.add('генетический код');
+      H.tip(`Кодон ${codon} кодирует не «${name}». Найдите его в таблице слева.`, '#ff9bb5');
+      return;
     }
-    say(question);
-    draw();
+    award(15, clean); clean = true;
+    good(btn);
+    if (codon === 'UAA') {
+      work.removeChild(choiceRoot); choiceRoot = null;
+      H.tip('Стоп-кодон! Рибосома отпускает готовый белок.', '#9dffca');
+      protein.setAttribute('animation', 'property:position;to:0 0.25 0;dur:1400;easing:easeOutCubic');
+      later(() => finishStage(`Белок собран: ${chain.join('–')}. Стоп-кодон UAA не кодирует аминокислоту — это сигнал «конец».`), 1700);
+      return;
+    }
+    const x = cx(idx), y = 1.95;
+    el('a-sphere', { position:`${x} ${y} 0`, radius:0.1, material:glowMat(BEAD[idx % BEAD.length], 0.5),
+      animation__pop:'property:scale;from:0 0 0;to:1 1 1;dur:400;easing:easeOutBack' }, protein);
+    label(protein, CODONS[codon][0], x, y + 0.17, { width:0.4, height:0.12, size:0.08, color:'#ffffff' });
+    if (prev !== null) bar(protein, [prev, y, 0], [x, y, 0], '#ffffff', 0.015);
+    prev = x;
+    chain.push(CODONS[codon][0]);
+    idx++;
+    ribo.setAttribute('animation', `property:position;to:${cx(idx)} 1.28 0;dur:600;easing:easeInOutCubic`);
+    later(ask, 450);
   }
   ask();
 }
 
-/* =========================================================
-   Лаборатория
-   ========================================================= */
-function glowSprite(color, scale, opacity) {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const g = c.getContext('2d'), gr = g.createRadialGradient(64,64,0,64,64,64);
-  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.35,'rgba(255,255,255,0.35)'); gr.addColorStop(1,'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0,0,128,128);
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-    map:new THREE.CanvasTexture(c), color, transparent:true, opacity,
-    blending:THREE.AdditiveBlending, depthWrite:false, fog:false
-  }));
-  sprite.scale.set(scale, scale, 1);
-  return sprite;
-}
+/* =====================================================================
+   ЭТАП 5: ЭКЗАМЕН
+   ===================================================================== */
+function stageExam() {
+  const H = hud(4, '');
+  const qs = shuffle(EXAM);
+  let i = 0, work = null;
 
-/* Двойная спираль: инстансинг — несколько вызовов отрисовки вместо ~180 (важно для Quest) */
-function buildDNA() {
-  const dna = $('#dna-model').object3D, steps = 30, radius = 1, height = 4.6;
-  const cycle = ['A','G','T','C','G','A','C','T'];
-  const groups = {};
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), up = new THREE.Vector3(0,1,0);
-  const add = (geo, color) => (groups[geo+color] ||= {geo, color, list:[]}).list.push(m.clone());
-
-  const atom = (p,color,r) => { m.compose(p, q.identity(), s.setScalar(r)); add('s',color); };
-  const bond = (a,b,color,r) => {
-    const dir = b.clone().sub(a), len = dir.length();
-    q.setFromUnitVectors(up, dir.normalize());
-    m.compose(a.clone().add(b).multiplyScalar(0.5), q, s.set(r,len,r));
-    add('c',color);
-  };
-  const point = (i,shift) => {
-    const angle = i/10*Math.PI*2 + shift;               // 10 пар на виток
-    return new THREE.Vector3(Math.cos(angle)*radius, i/steps*height-height/2, -Math.sin(angle)*radius);
-  };
-  for (let i=0;i<=steps;i++) {
-    const a = point(i,0), b = point(i,Math.PI*0.8);      // большая и малая бороздки
-    const mid = a.clone().add(b).multiplyScalar(0.5);
-    const base = cycle[i%cycle.length];
-    atom(a,'#dcecff',0.11); atom(b,'#7f9bc4',0.11);
-    bond(a,mid,COLORS[base],0.05); bond(mid,b,COLORS[DNA_PAIR[base]],0.05);
-    if (i<steps) {
-      bond(a,point(i+1,0),'#dcecff',0.045);
-      bond(b,point(i+1,Math.PI*0.8),'#7f9bc4',0.045);
-    }
-  }
-  const geos = { s:new THREE.SphereGeometry(1,16,12), c:new THREE.CylinderGeometry(1,1,1,10) };
-  for (const g of Object.values(groups)) {
-    const mesh = new THREE.InstancedMesh(geos[g.geo], new THREE.MeshStandardMaterial({
-      color:g.color, emissive:g.color, emissiveIntensity:0.4, roughness:0.3, metalness:0.25
-    }), g.list.length);
-    g.list.forEach((mx,i) => mesh.setMatrixAt(i,mx));
-    mesh.instanceMatrix.needsUpdate = true;
-    dna.add(mesh);
-  }
-  // свечение вокруг молекулы
-  const halo = glowSprite('#2a8cff', 7, 0.35);
-  halo.scale.set(5, 8, 1);
-  dna.add(halo);
-  // «сканер», бегающий вдоль спирали
-  scanner = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.02, 8, 96),
-    new THREE.MeshBasicMaterial({color:'#9ff4ff', transparent:true, opacity:0.85, fog:false}));
-  scanner.rotation.x = Math.PI/2;
-  scanner.add(glowSprite('#62eaff', 3.5, 0.25));
-  dna.add(scanner);
-}
-
-/* Значки «изучено» над экспонатами */
-const exhibitNodes = {};
-function markVisited(key) {
-  const entry = exhibitNodes[key];
-  if (!entry || entry.badge) return;
-  const [x,y] = entry.offset;
-  entry.badge = text(entry.node, '✓ изучено', x, y, {width:1.1, height:0.28, size:0.13, color:'#06101f', bg:'#76f0ad'}, 0.3);
-  popIn(entry.badge);
-  burst(entry.node, '#76f0ad', 50, 1.1);
-}
-
-function buildExhibits() {
-  const root = $('#exhibits');
-  const exhibit = (key, node, offset) => {
-    node.classList.add('clickable');
-    exhibitNodes[key] = {node, offset};
-    onClick(node, () => showInfo(key));
-    // подсветка при наведении
-    node.addEventListener('mouseenter', e => {
-      node.object3D.scale.multiplyScalar(1.08);
-      if (e.detail && e.detail.cursorEl) pulse(e.detail.cursorEl, 0.15, 15);
+  function ask() {
+    if (work) stageEl.removeChild(work);
+    work = el('a-entity', {}, stageEl);
+    const [q, opts, why, topic] = qs[i], right = opts[0];
+    let chosen = null;
+    H.tip(`Вопрос ${i+1} из ${qs.length}. Выберите ответ.`);
+    panel(work, 0, 1.92, 3.6, 0.46, { border:'#b98aff' });
+    label(work, q, 0, 1.92, { width:3.4, height:0.4, size:0.13 }, 0.02);
+    say(q);
+    const btns = {};
+    shuffle(opts).forEach((o, k) => {
+      const x = k % 2 ? 0.9 : -0.9, y = k < 2 ? 1.42 : 0.97;
+      btns[o] = button(work, o, x, y, 1.7, 0.36, btn => {
+        if (chosen) return;
+        chosen = o;
+        const ok = o === right;
+        award(10, ok);
+        btns[right].setAttribute('label', { bg:'#1f8a5a', border:'#6dffb0' });
+        if (!ok) { btn.setAttribute('label', { bg:'#8f2748', border:'#ff5fa2' }); bad(); G.mistakes.add(topic); }
+        else good(btn);
+        H.tip(why, ok ? '#9dffca' : '#ff9bb5'); say(why);
+        button(work, i < qs.length-1 ? 'Далее →' : 'Завершить экзамен →', 0, 0.55, 1.6, 0.3, () => {
+          i++;
+          if (i < qs.length) ask();
+          else finishStage(`Экзамен сдан: ${G.stageScore/10} из ${qs.length} верных ответов.`);
+        }, { bg:'#6a1f8f' });
+      }, { size:0.11 });
     });
-    node.addEventListener('mouseleave', () => node.object3D.scale.divideScalar(1.08));
-  };
-  const glow = color => `color:${color};emissive:${color};emissiveIntensity:0.6;roughness:0.3;metalness:0.2`;
-
-  // Голографический постамент: подставка на полу и луч света вверх до экспоната.
-  function pedestal(x, y, z, color) {
-    const p = el('a-entity', {position:`${x} 0 ${z}`}, root);
-    el('a-cylinder', {position:`0 ${y/2} 0`, radius:0.3, height:y, 'open-ended':true, 'segments-radial':24,
-      material:`color:${color};opacity:0.10;transparent:true;side:double;depthWrite:false;blending:additive;shader:flat`}, p);
-    el('a-cylinder', {position:'0 0.04 0', radius:0.5, height:0.1, 'segments-radial':32,
-      material:'color:#13284d;metalness:0.7;roughness:0.3'}, p);
-    el('a-torus', {position:'0 0.1 0', rotation:'-90 0 0', radius:0.46, 'radius-tubular':0.018,
-      'segments-tubular':48, material:glow(color)}, p);
   }
-
-  // Клетка и ядро. Внешняя сфера не кликается, чтобы не загораживать ядро.
-  pedestal(-4.6, 1.3, -6, '#54dfff');
-  const cell = el('a-entity', {position:'-4.6 2.45 -6'}, root);
-  el('a-sphere', {radius:1, 'segments-width':32, 'segments-height':24,
-    material:'color:#42bde8;opacity:0.18;transparent:true;depthWrite:false;metalness:0.3;roughness:0.1'}, cell);
-  el('a-torus', {radius:1, 'radius-tubular':0.04, 'segments-tubular':64, material:glow('#54dfff'),
-    animation:'property:rotation;to:0 360 0;dur:9000;easing:linear;loop:true'}, cell);
-  // митохондрии и рибосомы для «живости» клетки
-  [[0.55,-0.3,0.2],[-0.5,0.35,-0.25],[0.2,0.55,-0.4]].forEach(([x,y,z],i) =>
-    el('a-sphere', {position:`${x} ${y} ${z}`, radius:0.09, scale:'1.8 0.8 0.8', rotation:`0 0 ${i*50}`,
-      material:glow('#ff9d5c')}, cell));
-  for (let i=0;i<14;i++) {
-    const v = new THREE.Vector3().randomDirection().multiplyScalar(0.55+Math.random()*0.35);
-    el('a-sphere', {position:`${v.x} ${v.y} ${v.z}`, radius:0.025, 'segments-width':6, 'segments-height':4,
-      material:'color:#ffe28a;emissive:#ffe28a;emissiveIntensity:0.8'}, cell);
-  }
-  const nucleus = el('a-sphere', {radius:0.42, material:glow('#a77aff'),
-    animation:'property:material.emissiveIntensity;from:0.4;to:0.9;dir:alternate;dur:1500;loop:true'}, cell);
-  exhibit('nucleus', nucleus, [0.75, 0.35]);
-  exhibit('cell', text(cell, 'КЛЕТКА', 0, -1.35, {width:1.5, height:0.38, size:0.2, bg:'#123a5c', border:'#54dfff'}), [0, 0.38]);
-  text(cell, 'ядро', 0, 0.62, {width:0.8, height:0.25, size:0.15}, 0.5);
-
-  // Хромосома.
-  pedestal(4.6, 1.3, -6, '#a77aff');
-  const chromosome = el('a-entity', {position:'4.6 2.45 -6',
-    animation:'property:position;to:4.6 2.6 -6;dir:alternate;dur:2200;easing:easeInOutSine;loop:true'}, root);
-  [[-0.3,0.43,35,'#ff6eaa'],[0.3,0.43,-35,'#a77aff'],[-0.3,-0.43,-35,'#ff6eaa'],[0.3,-0.43,35,'#a77aff']]
-    .forEach(([x,y,angle,color]) => {
-      const arm = el('a-entity', {position:`${x} ${y} 0`, rotation:`0 0 ${angle}`}, chromosome);
-      el('a-cylinder', {radius:0.14, height:0.8, 'segments-radial':16, material:glow(color)}, arm);
-      el('a-sphere', {position:'0 0.4 0', radius:0.14, material:glow(color)}, arm);
-      el('a-sphere', {position:'0 -0.4 0', radius:0.14, material:glow(color)}, arm);
-      // поперечные полосы, как на окрашенной хромосоме
-      [-0.2,0.05,0.25].forEach(by => el('a-cylinder', {position:`0 ${by} 0`, radius:0.147, height:0.05,
-        'segments-radial':16, material:'color:#2a1450;emissive:#2a1450'}, arm));
-    });
-  el('a-sphere', {radius:0.2, material:'color:#f5c7ff;emissive:#f5c7ff;emissiveIntensity:0.5'}, chromosome);
-  text(chromosome, 'ХРОМОСОМА', 0, -1.35, {width:1.9, height:0.38, size:0.2, bg:'#2d2260', border:'#a77aff'});
-  exhibit('chromosome', chromosome, [0, 1.25]);
-
-  [['dna','ДВОЙНАЯ СПИРАЛЬ',-2.4,2.8,-3.6,'#62eaff'],
-   ['gene','ГЕНЫ',2.4,2.8,-3.6,'#76f0ad'],
-   ['bases','ОСНОВАНИЯ',-2,0.75,-3,'#ff77ac'],
-   ['function','ФУНКЦИИ ДНК',2,0.75,-3,'#b58aff']].forEach(([key,name,x,y,z,color]) => {
-    pedestal(x, y-0.3, z, color);
-    const station = el('a-entity', {position:`${x} ${y} ${z}`}, root);
-    el('a-sphere', {radius:0.24, material:glow(color),
-      animation:'property:scale;to:1.2 1.2 1.2;dir:alternate;dur:1200;loop:true'}, station);
-    el('a-torus', {radius:0.36, 'radius-tubular':0.012, 'segments-tubular':48, material:glow(color),
-      animation:'property:rotation;to:360 180 0;dur:6000;easing:linear;loop:true'}, station);
-    text(station, name, 0, 0.55, {width:1.8, height:0.32, size:0.16, bg:'#07172d', border:color});
-    exhibit(key, station, [0, 0.9]);
-  });
+  ask();
 }
 
-/* Космос: градиентное небо, туманности, звёзды со всех сторон, парящие частицы */
-function buildSpace() {
+/* =====================================================================
+   МИР: ЯДРО КЛЕТКИ
+   ===================================================================== */
+function buildSky() {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), new THREE.ShaderMaterial({
     side:THREE.BackSide, depthWrite:false, fog:false,
-    uniforms:{
-      top:{value:new THREE.Color('#0d2150')}, mid:{value:new THREE.Color('#06112b')}, bottom:{value:new THREE.Color('#010309')}
-    },
+    uniforms:{ top:{ value:new THREE.Color('#2b0f55') }, mid:{ value:new THREE.Color('#120726') }, bottom:{ value:new THREE.Color('#05020c') } },
     vertexShader:`varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader:`uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP;
       void main(){ float h = vP.y;
@@ -892,70 +1060,172 @@ function buildSpace() {
   }));
   sky.renderOrder = -1;
   scene.object3D.add(sky);
-
-  [['#1f6dff',-28,14,-45,45,0.35],['#b04dff',32,8,-40,38,0.3],['#00c2d9',0,24,-55,50,0.22],['#ff4d8d',-35,6,30,40,0.2]]
-    .forEach(([color,x,y,z,size,opacity]) => {
-      const s = glowSprite(color, size, opacity);
-      s.position.set(x,y,z);
-      scene.object3D.add(s);
-    });
-
-  const stars = [];
-  for (let i=0;i<900;i++) {
-    const v = new THREE.Vector3().randomDirection();
-    if (v.y < -0.15) v.y = -v.y*0.3;
-    stars.push(v.multiplyScalar(45+Math.random()*15));
-  }
-  scene.object3D.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(stars),
-    new THREE.PointsMaterial({color:'#bfeaff', size:0.35, map:dotTexture(), transparent:true,
-      depthWrite:false, blending:THREE.AdditiveBlending, fog:false})));
-
-  const count = 260, pos = new Float32Array(count*3);
-  for (let i=0;i<count;i++) pos.set([(Math.random()-0.5)*22, Math.random()*6, -7+(Math.random()-0.5)*22], i*3);
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
-  motes = new THREE.Points(geo, new THREE.PointsMaterial({color:'#62eaff', size:0.06, map:dotTexture(),
-    transparent:true, opacity:0.7, depthWrite:false, blending:THREE.AdditiveBlending}));
-  motes.frustumCulled = false;
-  scene.object3D.add(motes);
 }
 
-/* Светящаяся шестиугольная сетка на полу */
-function buildFloor() {
-  const size = 1024, c = document.createElement('canvas');
-  c.width = c.height = size;
-  const g = c.getContext('2d'), s = 34, h = s*Math.sqrt(3);
-  g.strokeStyle = 'rgba(98,234,255,0.6)'; g.lineWidth = 2;
-  const hex = (cx,cy) => {
-    g.beginPath();
-    for (let i=0;i<6;i++) { const a = Math.PI/3*i; g[i?'lineTo':'moveTo'](cx+s*Math.cos(a), cy+s*Math.sin(a)); }
-    g.closePath(); g.stroke();
-  };
-  for (let y=-h; y<size+h; y+=h)
-    for (let x=-s*3; x<size+s*3; x+=s*3) { hex(x,y); hex(x+s*1.5, y+h/2); }
-  g.globalCompositeOperation = 'destination-in';
-  const fade = g.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
-  fade.addColorStop(0,'rgba(0,0,0,0.25)'); fade.addColorStop(0.6,'rgba(0,0,0,1)'); fade.addColorStop(1,'rgba(0,0,0,0)');
-  g.fillStyle = fade; g.fillRect(0,0,size,size);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = maxAnisotropy();
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(12.9, 96), new THREE.MeshBasicMaterial({
-    map:tex, transparent:true, opacity:0.45, blending:THREE.AdditiveBlending, depthWrite:false
+/* Ядерная оболочка с порами */
+function buildEnvelope() {
+  const center = new THREE.Vector3(0, 2, -3), R = 30;
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32), new THREE.MeshBasicMaterial({
+    color:'#3a1660', transparent:true, opacity:0.35, side:THREE.BackSide, depthWrite:false, fog:false
   }));
-  floor.rotation.x = -Math.PI/2;
-  floor.position.set(0, -0.028, -7);
-  scene.object3D.add(floor);
+  shell.position.copy(center);
+  scene.object3D.add(shell);
+
+  const count = 60;
+  const pores = new THREE.InstancedMesh(new THREE.TorusGeometry(1.1, 0.28, 8, 24),
+    new THREE.MeshBasicMaterial({ color:'#ff7ad9', fog:false, transparent:true, opacity:0.75 }), count);
+  const d = new THREE.Object3D();
+  for (let i=0; i<count; i++) {
+    const v = new THREE.Vector3().randomDirection();
+    if (v.y < -0.1) v.y = Math.abs(v.y);
+    d.position.copy(center).addScaledVector(v, R - 0.3);
+    d.lookAt(center);
+    d.updateMatrix();
+    pores.setMatrixAt(i, d.matrix);
+  }
+  scene.object3D.add(pores);
 }
 
-// На узком (вертикальном) экране камера отодвигается, чтобы панель помещалась целиком.
+/* Хроматин: нити ДНК с «бусинами»-нуклеосомами */
+function buildChromatin() {
+  const group = new THREE.Group(), beads = [];
+  for (let k=0; k<12; k++) {
+    const a = Math.random()*Math.PI*2, r = 11 + Math.random()*8;
+    let p = new THREE.Vector3(Math.cos(a)*r, 1 + Math.random()*9, Math.sin(a)*r - 3);
+    const pts = [];
+    for (let j=0; j<7; j++) {
+      pts.push(p.clone());
+      p = p.clone().add(new THREE.Vector3((Math.random()-0.5)*4, (Math.random()-0.5)*3, (Math.random()-0.5)*4));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts), color = rand(['#b14bff','#ff5fa2','#6b7bff']);
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 90, 0.05, 6),
+      new THREE.MeshStandardMaterial({ color, emissive:color, emissiveIntensity:0.6 })));
+    for (let t=0; t<=1; t+=0.045) beads.push({ p:curve.getPointAt(t), color });
+  }
+  const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 10, 8),
+    new THREE.MeshStandardMaterial({ color:'#ffffff', emissive:'#3a1460', emissiveIntensity:1, roughness:0.4 }), beads.length);
+  const m = new THREE.Matrix4(), c = new THREE.Color();
+  beads.forEach((b, i) => { m.makeTranslation(b.p.x, b.p.y, b.p.z); mesh.setMatrixAt(i, m); mesh.setColorAt(i, c.set(b.color)); });
+  mesh.instanceColor.needsUpdate = true;
+  group.add(mesh);
+  group.position.z = -3;
+  group.children.forEach(ch => ch.position.z += 3);   // вращение вокруг центра платформы
+  scene.object3D.add(group);
+  FX.spinners.push([group, 0.015]);
+}
+
+/* Ядрышко */
+function buildNucleolus() {
+  const mat = new THREE.MeshStandardMaterial({ color:'#ff5fa2', emissive:'#ff3d8b', emissiveIntensity:0.7, roughness:0.6 });
+  const s = new THREE.Mesh(new THREE.SphereGeometry(3, 32, 24), mat);
+  s.position.set(-15, 7, -22);
+  s.add(glowSprite('#ff5fa2', 14, 0.45));
+  scene.object3D.add(s);
+  FX.pulse.push([mat, 0.7, 0.25, 0.8]);
+}
+
+/* Большая двойная спираль за рабочей зоной */
+function buildHelix() {
+  const group = new THREE.Group();
+  group.position.set(4.6, 3.8, -9);
+  const steps = 44, radius = 1.15, height = 7.6, cycle = ['A','G','T','C','G','A','C','T'];
+  const lists = {}, m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), up = new THREE.Vector3(0,1,0);
+  const add = (geo, color) => (lists[geo + color] ||= { geo, color, items:[] }).items.push(m.clone());
+  const atom = (p, color, r) => { m.compose(p, q.identity(), s.setScalar(r)); add('s', color); };
+  const rod = (a, b, color, r) => {
+    const dir = b.clone().sub(a), len = dir.length();
+    q.setFromUnitVectors(up, dir.normalize());
+    m.compose(a.clone().add(b).multiplyScalar(0.5), q, s.set(r, len, r));
+    add('c', color);
+  };
+  const pt = (i, shift) => {
+    const ang = i/10*Math.PI*2 + shift;                // ~10 пар на виток
+    return new THREE.Vector3(Math.cos(ang)*radius, i/steps*height - height/2, -Math.sin(ang)*radius);
+  };
+  for (let i=0; i<=steps; i++) {
+    const a = pt(i, 0), b = pt(i, Math.PI*0.8), mid = a.clone().add(b).multiplyScalar(0.5), base = cycle[i % cycle.length];
+    atom(a, '#f1e6ff', 0.12); atom(b, '#c3a6ff', 0.12);
+    rod(a, mid, COLORS[base], 0.05); rod(mid, b, COLORS[PAIR[base]], 0.05);
+    if (i < steps) { rod(a, pt(i+1, 0), '#f1e6ff', 0.045); rod(b, pt(i+1, Math.PI*0.8), '#c3a6ff', 0.045); }
+  }
+  const geos = { s:new THREE.SphereGeometry(1, 16, 12), c:new THREE.CylinderGeometry(1, 1, 1, 10) };
+  Object.values(lists).forEach(L => {
+    const mesh = new THREE.InstancedMesh(geos[L.geo], new THREE.MeshStandardMaterial({
+      color:L.color, emissive:L.color, emissiveIntensity:0.45, roughness:0.3, metalness:0.2
+    }), L.items.length);
+    L.items.forEach((mx, i) => mesh.setMatrixAt(i, mx));
+    group.add(mesh);
+  });
+  const halo = glowSprite('#b14bff', 1, 0.35); halo.scale.set(6, 10, 1);
+  group.add(halo);
+  scene.object3D.add(group);
+  FX.spinners.push([group, 0.22]);
+}
+
+/* Светящаяся платформа */
+function buildPlatform() {
+  const size = 1024, c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'), R = size/2;
+  const base = g.createRadialGradient(R, R, 0, R, R, R);
+  base.addColorStop(0, 'rgba(120,50,200,0.55)'); base.addColorStop(0.7, 'rgba(60,20,110,0.35)'); base.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = base; g.fillRect(0, 0, size, size);
+  g.lineWidth = 3;
+  [0.12, 0.26, 0.42, 0.6, 0.8, 0.97].forEach((f, i) => {
+    g.strokeStyle = i % 2 ? 'rgba(255,138,216,0.6)' : 'rgba(47,211,255,0.5)';
+    g.beginPath(); g.arc(R, R, f*R, 0, Math.PI*2); g.stroke();
+  });
+  g.strokeStyle = 'rgba(185,138,255,0.28)'; g.lineWidth = 2;
+  for (let i=0; i<36; i++) {
+    const a = i/36*Math.PI*2;
+    g.beginPath(); g.moveTo(R + Math.cos(a)*0.26*R, R + Math.sin(a)*0.26*R); g.lineTo(R + Math.cos(a)*0.97*R, R + Math.sin(a)*0.97*R); g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAnisotropy();
+
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(9.2, 96),
+    new THREE.MeshStandardMaterial({ color:'#140a2a', metalness:0.6, roughness:0.35 }));
+  disc.rotation.x = -Math.PI/2; disc.position.set(0, -0.02, -3);
+  scene.object3D.add(disc);
+
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(9, 96), new THREE.MeshBasicMaterial({
+    map:tex, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false
+  }));
+  glow.rotation.x = -Math.PI/2; glow.position.set(0, -0.005, -3);
+  scene.object3D.add(glow);
+  FX.spinners.push([glow, 0.03, 'z']);
+
+  const ringMat = new THREE.MeshStandardMaterial({ color:'#ff8ad8', emissive:'#ff8ad8', emissiveIntensity:1.2 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(9.2, 0.04, 8, 160), ringMat);
+  ring.rotation.x = -Math.PI/2; ring.position.set(0, 0, -3);
+  scene.object3D.add(ring);
+  FX.pulse.push([ringMat, 1.1, 0.5, 1.5]);
+}
+
+/* Парящие частицы */
+function buildMotes() {
+  const count = 320, pos = new Float32Array(count*3);
+  for (let i=0; i<count; i++) pos.set([(Math.random()-0.5)*20, Math.random()*7, -3 + (Math.random()-0.5)*20], i*3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  FX.motes = new THREE.Points(geo, new THREE.PointsMaterial({
+    color:'#ffb3f0', size:0.06, map:dotTexture(), transparent:true, opacity:0.75,
+    depthWrite:false, blending:THREE.AdditiveBlending
+  }));
+  FX.motes.frustumCulled = false;
+  scene.object3D.add(FX.motes);
+}
+
+/* =====================================================================
+   ЗАПУСК
+   ===================================================================== */
 function fitCamera() {
   const rig = $('#rig').object3D;
-  const aspect = window.innerWidth/window.innerHeight;
-  const distance = Math.max(3.7, 2.65/(Math.tan(THREE.MathUtils.degToRad(40))*aspect));
-  rig.position.set(0, 0, inVR() ? 1.5 : distance-2.2);
   rig.rotation.set(0, 0, 0);
+  if (inVR()) { rig.position.set(0, 0, 0); return; }
+  // на узком экране отодвигаем камеру, чтобы рабочая зона помещалась целиком
+  const t = Math.tan(THREE.MathUtils.degToRad(40)), aspect = innerWidth/innerHeight;
+  const d = Math.max(2.8, 2.9/(t*aspect), 1.45/t);
+  rig.position.set(0, 0, d - 2.6);
 }
 
 function hideIntro() {
@@ -966,43 +1236,42 @@ function hideIntro() {
   menu();
 }
 
-let gaze;
+let gaze = null;
 function init() {
-  buildSpace(); buildFloor(); buildDNA(); buildExhibits(); fitCamera();
+  buildSky(); buildEnvelope(); buildChromatin(); buildNucleolus();
+  buildHelix(); buildPlatform(); buildMotes();
   scene.setAttribute('fx', '');
-  $('#rig').setAttribute('vr-locomotion', '');
-  ui.setAttribute('ui-follow', '');
-  window.addEventListener('resize', () => { if (!inVR()) fitCamera(); });
+  $('#rig').setAttribute('vr-move', '');
+  $('#anchor').setAttribute('lazy-follow', '');
+  fitCamera();
+  addEventListener('resize', () => { if (!inVR()) fitCamera(); });
 
-  // Луч меняет цвет, когда наведён на объект; grip возвращает панель перед глазами.
-  ['#hand-left','#hand-right'].forEach(id => {
+  ['#hand-left', '#hand-right'].forEach(id => {
     const hand = $(id);
-    hand.addEventListener('raycaster-intersection', () => hand.setAttribute('line', 'color', '#ffc857'));
-    hand.addEventListener('raycaster-intersection-cleared', () => hand.setAttribute('line', 'color', '#62eaff'));
-    hand.addEventListener('gripdown', () => { if (inVR()) ui.components['ui-follow'].recenter(); });
+    hand.addEventListener('raycaster-intersection', () => hand.setAttribute('line', 'color', '#ffcf6e'));
+    hand.addEventListener('raycaster-intersection-cleared', () => hand.setAttribute('line', 'color', '#ff8ad8'));
+    hand.addEventListener('gripdown', () => { if (inVR()) $('#anchor').components['lazy-follow'].recenter(); });
   });
 
   scene.addEventListener('enter-vr', () => {
-    hideIntro();                              // если в VR вошли кнопкой A-Frame, сразу показываем меню
+    hideIntro();
     fitCamera();
-    setTimeout(() => ui.components['ui-follow'].recenter(), 400);   // ждём первую позу шлема
-    if (state && state.exploring) explore();  // обновить подсказку для VR
-    // Телефон в картонных очках: выбор взглядом.
-    if (AFRAME.utils.device.isMobile() && !AFRAME.utils.device.isMobileVR())
-      gaze = el('a-cursor', {fuse:true, 'fuse-timeout':1500, raycaster:'objects:.clickable;far:30',
-        material:'color:#62eaff;shader:flat'}, $('a-camera'));
+    setTimeout(() => $('#anchor').components['lazy-follow'].recenter(), 400);   // ждём позу шлема
+    if (AFRAME.utils.device.isMobile() && !AFRAME.utils.device.isMobileVR())       // картонные очки
+      gaze = el('a-cursor', { fuse:true, 'fuse-timeout':1500, raycaster:'objects:.clickable;far:20',
+        material:'color:#ff8ad8;shader:flat' }, $('a-camera'));
   });
   scene.addEventListener('exit-vr', () => {
-    ui.components['ui-follow'].reset();
+    $('#anchor').components['lazy-follow'].reset();
     fitCamera();
-    if (gaze) { gaze.remove(); gaze = null; }
+    if (gaze) { gaze.parentNode.removeChild(gaze); gaze = null; }
   });
 
-  $('#start').addEventListener('click', hideIntro);
-  $('#start-vr').addEventListener('click', () => { hideIntro(); scene.enterVR(); });
+  $('#play').addEventListener('click', hideIntro);
+  $('#play-vr').addEventListener('click', () => { hideIntro(); scene.enterVR(); });
   if (navigator.xr && navigator.xr.isSessionSupported)
     navigator.xr.isSessionSupported('immersive-vr')
-      .then(ok => { if (ok) $('#start-vr').style.display = 'inline-block'; })
+      .then(ok => { if (ok) $('#play-vr').style.display = 'inline-block'; })
       .catch(() => {});
 }
 scene.hasLoaded ? init() : scene.addEventListener('loaded', init);
