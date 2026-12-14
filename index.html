@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ДНК-экспедиция — VR-игра</title>
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-v1.6.0.min.js"></script>
+  <script>
+    // запасной адрес, если jsDelivr недоступен
+    if (!window.AFRAME) document.write('<script src="https://aframe.io/releases/1.6.0/aframe.min.js"><\/script>');
+  </script>
   <style>
     html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#07030f; font-family:Arial, sans-serif; }
     #intro {
@@ -26,6 +30,7 @@
       font-size:17px; font-weight:bold; color:#fff;
       background:linear-gradient(90deg,#b14bff,#ff5fa2); box-shadow:0 0 22px rgba(255,95,162,.5);
     }
+    #intro .error { display:none; margin-top:16px; padding:12px 16px; border-radius:12px; background:#5c1530; color:#ffd6e4; }
     #intro #play-vr { display:none; background:linear-gradient(90deg,#2fd3ff,#6b7bff); box-shadow:0 0 22px rgba(47,211,255,.5); }
   </style>
 </head>
@@ -50,12 +55,14 @@
     </p>
     <button id="play">Начать</button>
     <button id="play-vr">Играть в VR-очках</button>
+    <div class="error" id="load-error">Не удалось загрузить 3D-движок A-Frame. Проверьте интернет и обновите страницу.
+      Если файл открыт в окне предпросмотра — откройте его в обычном браузере или по https-ссылке.</div>
   </div>
 </div>
 
 <a-scene background="color:#07030f"
   fog="type:exponential;color:#12061f;density:0.025"
-  renderer="antialias:true;colorManagement:true;highRefreshRate:true;foveationLevel:1;maxCanvasWidth:1920;maxCanvasHeight:1920"
+  renderer="antialias:true;colorManagement:true;highRefreshRate:true;foveationLevel:0.5;toneMapping:ACESFilmic;exposure:1.35;maxCanvasWidth:2560;maxCanvasHeight:2560"
   cursor="rayOrigin: mouse"
   raycaster="objects: .clickable; far: 20"
   webxr="optionalFeatures: local-floor"
@@ -78,10 +85,19 @@
       line="color:#ff8ad8;opacity:0.85"></a-entity>
     <a-entity id="hand-right" laser-controls="hand:right" raycaster="objects:.clickable;far:20"
       line="color:#ff8ad8;opacity:0.85"></a-entity>
+    <a-entity hand-tracking-controls="hand:left;modelColor:#ffb3f0"></a-entity>
+    <a-entity hand-tracking-controls="hand:right;modelColor:#ffb3f0"></a-entity>
   </a-entity>
+  <!-- Выбор щипком пальцев (Quest без контроллеров) и любым select-событием WebXR -->
+  <a-entity id="xr-select" cursor="rayOrigin: xrselect" raycaster="objects:.clickable;far:20"></a-entity>
 </a-scene>
 
 <script>
+if (!window.AFRAME) {
+  document.getElementById('load-error').style.display = 'block';
+  document.getElementById('play').disabled = true;
+  throw new Error('A-Frame не загрузился');
+}
 /* =====================================================================
    ОБЩИЕ ПОМОЩНИКИ
    ===================================================================== */
@@ -110,7 +126,51 @@ function cameraYaw(obj) {
 function maxAnisotropy() {
   try { return scene.renderer.capabilities.getMaxAnisotropy(); } catch (e) { return 4; }
 }
+/* Лучи A-Frame кэшируют список нажимаемых объектов. После любого изменения
+   набора кнопок список нужно обновить — иначе новые кнопки «не видны» курсору. */
+let raysDirty = false;
+function refreshRays() {
+  if (raysDirty) return;
+  raysDirty = true;
+  const run = () => {
+    document.querySelectorAll('[raycaster]').forEach(n => {
+      const rc = n.components && n.components.raycaster;
+      if (rc) rc.refreshObjects();
+    });
+  };
+  // второй проход — когда вложенные примитивы точно успели создать свою геометрию
+  setTimeout(run, 0);
+  setTimeout(() => { raysDirty = false; run(); }, 150);
+}
 const glowMat = (c, i=0.55) => `color:${c};emissive:${c};emissiveIntensity:${i};roughness:0.3;metalness:0.15`;
+
+/* =====================================================================
+   СКРУГЛЁННЫЙ БРУСОК С ФАСКОЙ (для блоков и кнопок)
+   ===================================================================== */
+const rboxCache = {};
+AFRAME.registerGeometry('rbox', {
+  schema: { width:{default:1}, height:{default:1}, depth:{default:0.2}, radius:{default:0.1}, bevel:{default:0.02} },
+  init(d) {
+    const key = [d.width, d.height, d.depth, d.radius, d.bevel].map(v => v.toFixed(3)).join('|');
+    if (!rboxCache[key]) {
+      const b = Math.min(d.bevel, d.depth/2 - 0.001, d.width/4, d.height/4);
+      const w = d.width - 2*b, h = d.height - 2*b, r = Math.max(0.001, Math.min(d.radius, w/2, h/2));
+      const sh = new THREE.Shape();
+      sh.moveTo(-w/2 + r, -h/2);
+      sh.lineTo(w/2 - r, -h/2);  sh.quadraticCurveTo(w/2, -h/2, w/2, -h/2 + r);
+      sh.lineTo(w/2, h/2 - r);   sh.quadraticCurveTo(w/2, h/2, w/2 - r, h/2);
+      sh.lineTo(-w/2 + r, h/2);  sh.quadraticCurveTo(-w/2, h/2, -w/2, h/2 - r);
+      sh.lineTo(-w/2, -h/2 + r); sh.quadraticCurveTo(-w/2, -h/2, -w/2 + r, -h/2);
+      const g = new THREE.ExtrudeGeometry(sh, {
+        depth:Math.max(0.001, d.depth - 2*b), bevelEnabled:true, bevelThickness:b, bevelSize:b,
+        bevelSegments:3, curveSegments:6
+      });
+      g.center();
+      rboxCache[key] = g;
+    }
+    this.geometry = rboxCache[key].clone();
+  }
+});
 
 /* =====================================================================
    НАДПИСИ НА КИРИЛЛИЦЕ
@@ -124,7 +184,7 @@ AFRAME.registerComponent('label', {
     align:{default:'center'}, glow:{default:false}
   },
   update() {
-    const d = this.data, k = 256;
+    const d = this.data, k = 320;
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(8, Math.round(d.width*k));
     canvas.height = Math.max(8, Math.round(d.height*k));
@@ -203,8 +263,16 @@ function pulse(controller, strength, ms) {
   catch (e) { /* у устройства нет вибрации */ }
 }
 let lastClick = 0;
+/* Луч A-Frame проверяет попадание только по геометрии самих отмеченных элементов,
+   а не их потомков. Поэтому у составных 3D-объектов отмечаем все вложенные части,
+   а событие click всплывает к корню, где стоит обработчик. */
+function setClickable(node, on) {
+  [node, ...node.querySelectorAll('*')].forEach(n => n.classList[on ? 'add' : 'remove']('clickable'));
+  refreshRays();
+}
 function makeClickable(node, action, hover=1.07) {
-  node.classList.add('clickable');
+  node.classList.add('click-root');
+  setClickable(node, true);
   node.addEventListener('mouseenter', e => {
     node.object3D.scale.setScalar(hover);
     if (e.detail && e.detail.cursorEl) pulse(e.detail.cursorEl, 0.12, 12);
@@ -217,16 +285,27 @@ function makeClickable(node, action, hover=1.07) {
     lastClick = now;
     if (e.detail && e.detail.cursorEl) pulse(e.detail.cursorEl, 0.6, 40);
     sound('click');
+    press(node);
     action(node);
   });
 }
 function disable(node) {
-  node.classList.remove('clickable');
+  setClickable(node, false);
   node.object3D.scale.setScalar(1);
+}
+function press(node) {             // короткое «нажатие» внутрь
+  const o = node.object3D, z = o.position.z;
+  o.position.z = z - 0.025;
+  setTimeout(() => { o.position.z = z; }, 110);
 }
 function button(parent, value, x, y, w, h, action, opts={}) {
   const b = label(parent, value, x, y,
     { width:w, height:h, size:0.13, bg:'#3a1d74', border:'#ff8ad8', ...opts }, 0.04);
+  el('a-entity', {
+    position:'0 0 -0.022',
+    geometry:`primitive:rbox;width:${w*0.97};height:${h*0.94};depth:0.035;radius:${Math.min(h*0.3, 0.07)};bevel:0.008`,
+    material:`color:#1a0b36;metalness:0.6;roughness:0.25;emissive:${opts.border || '#ff8ad8'};emissiveIntensity:0.12`
+  }, b);
   makeClickable(b, action, 1.06);
   return b;
 }
@@ -481,6 +560,7 @@ function clearStage() {
   timers.forEach(t => { clearTimeout(t); clearInterval(t); });
   timers = []; HUD = null;
   while (stageEl.firstChild) stageEl.removeChild(stageEl.firstChild);
+  refreshRays();
 }
 function award(points, ok) {
   G.stageMax += points;
@@ -511,7 +591,8 @@ function hud(i, tip) {
 function baseBlock(parent, b, x, y, z, opt={}) {
   const s = opt.size || 0.22;
   const n = el('a-entity', { position:`${x} ${y} ${z}` }, parent);
-  el('a-box', { width:s, height:s, depth:s*0.4, material:glowMat(COLORS[b], 0.35) }, n);
+  el('a-entity', { geometry:`primitive:rbox;width:${s};height:${s};depth:${s*0.4};radius:${s*0.2};bevel:${s*0.06}`,
+    material:`color:${COLORS[b]};emissive:${COLORS[b]};emissiveIntensity:0.3;roughness:0.22;metalness:0.1` }, n);
   label(n, b, 0, 0, { width:s*0.9, height:s*0.9, size:s*0.62, color:'#170a2e' }, s*0.21);
   if (opt.caption) label(n, opt.caption, 0, -s*0.5-0.08, { width:0.66, height:0.12, size:0.07, color:'#f3e8ff' }, 0);
   return n;
@@ -651,7 +732,8 @@ function makePart(parent, kind, x, y, z) {
   } else {
     const b = kind.slice(5);
     name = `${b} — ${NAMES[b]}`;
-    el('a-box', { width:0.18, height:0.18, depth:0.07, material:glowMat(COLORS[b], 0.35) }, m);
+    el('a-entity', { geometry:'primitive:rbox;width:0.18;height:0.18;depth:0.07;radius:0.035;bevel:0.012',
+      material:`color:${COLORS[b]};emissive:${COLORS[b]};emissiveIntensity:0.3;roughness:0.22;metalness:0.1` }, m);
     label(m, b, 0, 0, { width:0.16, height:0.16, size:0.11, color:'#170a2e' }, 0.037);
     const back = label(m, b, 0, 0, { width:0.16, height:0.16, size:0.11, color:'#170a2e' }, -0.037);
     back.setAttribute('rotation', '0 180 0');
@@ -733,7 +815,7 @@ function stageNucleotide() {
     function complete() {
       bar(work, [slotX[0]+0.12, slotY, 0], [slotX[1]-0.13, slotY, 0], '#ffffff', 0.015);
       bar(work, [slotX[1]+0.13, slotY, 0], [slotX[2]-0.11, slotY, 0], '#ffffff', 0.015);
-      [...work.querySelectorAll('.clickable')].forEach(disable);
+      [...work.querySelectorAll('.click-root')].forEach(disable);
       const sugar = cfg.rna ? 'рибоза' : 'дезоксирибоза';
       const done = `Готово! Нуклеотид ${acid}: фосфат + ${sugar} + ${NAMES[cfg.base]}.`;
       H.tip(done, '#9dffca'); say(done);
@@ -1236,11 +1318,32 @@ function hideIntro() {
   menu();
 }
 
+/* Карта окружения: мягкие цветные отражения на всех «металлических» и глянцевых поверхностях */
+function buildEnvMap() {
+  try {
+    const env = new THREE.Scene();
+    env.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16),
+      new THREE.MeshBasicMaterial({ color:'#22103f', side:THREE.BackSide })));
+    [['#ff8ad8', 0, 6, -4, 6], ['#2fd3ff', -7, 3, 3, 4], ['#ffffff', 6, 5, 4, 3], ['#b98aff', 0, -6, 0, 8]]
+      .forEach(([c, x, y, z, size]) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ color:c, side:THREE.DoubleSide }));
+        m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
+      });
+    const pm = new THREE.PMREMGenerator(scene.renderer);
+    scene.object3D.environment = pm.fromScene(env, 0.04).texture;
+    pm.dispose();
+  } catch (e) { /* без отражений игра тоже работает */ }
+}
+
 let gaze = null;
 function init() {
+  buildEnvMap();
+  try { scene.renderer.xr.setFramebufferScaleFactor(1.2); } catch (e) {}   // чётче картинка в шлеме
   buildSky(); buildEnvelope(); buildChromatin(); buildNucleolus();
   buildHelix(); buildPlatform(); buildMotes();
   scene.setAttribute('fx', '');
+  // любое появление/исчезновение элементов рабочей зоны → обновить лучи
+  new MutationObserver(refreshRays).observe(stageEl, { childList:true, subtree:true });
   $('#rig').setAttribute('vr-move', '');
   $('#anchor').setAttribute('lazy-follow', '');
   fitCamera();
@@ -1257,9 +1360,11 @@ function init() {
     hideIntro();
     fitCamera();
     setTimeout(() => $('#anchor').components['lazy-follow'].recenter(), 400);   // ждём позу шлема
-    if (AFRAME.utils.device.isMobile() && !AFRAME.utils.device.isMobileVR())       // картонные очки
+    if (AFRAME.utils.device.isMobile() && !AFRAME.utils.device.isMobileVR()) {     // картонные очки
       gaze = el('a-cursor', { fuse:true, 'fuse-timeout':1500, raycaster:'objects:.clickable;far:20',
         material:'color:#ff8ad8;shader:flat' }, $('a-camera'));
+    }
+    refreshRays();
   });
   scene.addEventListener('exit-vr', () => {
     $('#anchor').components['lazy-follow'].reset();
